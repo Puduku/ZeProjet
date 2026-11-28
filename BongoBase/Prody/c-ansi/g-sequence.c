@@ -271,9 +271,8 @@ m_DIGGY_VAR_GEN(status,c)
 
 
 // Public function; see .h
-int l_GIndexesSequenceReset(G_INDEXES_HANDLE handle,
-  const struct G_REQUEST_CRITERION *ap_1stGRequestCriterion, char b_descending,
-  char *indexSequenceBuffer) { m_DIGGY_BOLLARD()
+int l_GIndexesSequenceReset(G_INDEXES_HANDLE handle,char *indexSequenceBuffer,
+  const struct G_REQUEST_CRITERION *ap_1stGRequestCriterion, char b_descending) { m_DIGGY_BOLLARD()
   m_ASSERT(ap_1stGRequestCriterion->indexLabel < o_GIndexesGetIndexCount(handle)) 
 m_DIGGY_VAR_INDEX_SEEK_FLAGS(ap_1stGRequestCriterion->indexSeekFlags)
 m_DIGGY_VAR_P(ap_1stGRequestCriterion->cr_gKeys)
@@ -354,8 +353,8 @@ m_DIGGY_VAR_P(ap_1stGRequestCriterion->cr_gKeys)
 //
 // Passed:
 // - handle: 
-// - b_descending: 
 // - a_indexSequence-> : current state of sequence
+// - b_descending: 
 //
 // Changed:
 // - a_indexSequence-> : new state of sequence
@@ -366,8 +365,9 @@ m_DIGGY_VAR_P(ap_1stGRequestCriterion->cr_gKeys)
 // Ret:
 // - RETURNED: Ok
 // - -1: anomaly is raised
-static inline int ml_GIndexesSequenceNextInternal(G_INDEXES_HANDLE handle, int indexLabel,
-  char b_descending, struct INDEX_SEQUENCE *a_indexSequence, int *an_entry) { m_DIGGY_BOLLARD_S()
+static inline int ml_GIndexesSequenceNextInternal(G_INDEXES_HANDLE handle,
+  struct INDEX_SEQUENCE *a_indexSequence,  int indexLabel, char b_descending, int *an_entry) {
+  m_DIGGY_BOLLARD_S()
   *an_entry = -1; // "disabled" / "No more" a priori
   if (a_indexSequence->indexEntryBlockCount2 > 0) { // "enabled"
     if (b_descending) {
@@ -457,18 +457,17 @@ static int ml_GIndexesSeekEntryEquate(G_INDEXES_HANDLE handle, int indexLabel, i
 } // ml_GIndexesSeekEntryEquate
 
 // Public function; see .h
-int l_GIndexesSequenceNext(G_INDEXES_HANDLE handle,
+int l_GIndexesSequenceNext(G_INDEXES_HANDLE handle,char *indexSequenceBuffer,
   const struct G_REQUEST_CRITERION *sp_gRequestCriteria, int gRequestCriterionCount,
-  char b_descending, char *indexSequenceBuffer, int *an_entry) { m_DIGGY_BOLLARD_S()
+  char b_descending, int *an_entry) { m_DIGGY_BOLLARD_S()
   m_ASSERT(sp_gRequestCriteria[0].indexLabel < o_GIndexesGetIndexCount(handle)) 
-  struct INDEX_SEQUENCE *a_indexSequence = (struct INDEX_SEQUENCE*)indexSequenceBuffer;
   struct GC_EVALUATOR gcEvaluator = { UNDEFINED } ;
   m_C_STACK_INIT(gcEvaluator,5)
 
   char status = (char)UNDEFINED;
   do {
-    m_TRACK_IF(ml_GIndexesSequenceNextInternal(handle,sp_gRequestCriteria[0].indexLabel,
-      b_descending, a_indexSequence, an_entry) != RETURNED) 
+    m_TRACK_IF(ml_GIndexesSequenceNextInternal(handle,(struct INDEX_SEQUENCE*)indexSequenceBuffer,
+      sp_gRequestCriteria[0].indexLabel, b_descending, an_entry) != RETURNED) 
     if (*an_entry >= 0) {
       const struct G_REQUEST_CRITERION* p_gRequestCriterionPtr = sp_gRequestCriteria;
 // m_ASSERT(1st criterion op flags == AND , at least one '('
@@ -503,9 +502,8 @@ m_DIGGY_VAR_GEN(status,c)
 
 
 // Public function; see .h
-int l_GIndexesSequenceCurrent(G_INDEXES_HANDLE handle,
-  const struct G_REQUEST_CRITERION *sp_gRequestCriteria, const char *p_indexSequenceBuffer,
-  int *an_entry) { m_DIGGY_BOLLARD()
+int l_GIndexesSequenceCurrent(G_INDEXES_HANDLE handle, const char *p_indexSequenceBuffer,
+  const struct G_REQUEST_CRITERION *sp_gRequestCriteria, int *an_entry) { m_DIGGY_BOLLARD()
   const struct INDEX_SEQUENCE* ap_indexSequence = (struct INDEX_SEQUENCE*)p_indexSequenceBuffer;
   m_ASSERT(sp_gRequestCriteria[0].indexLabel < o_GIndexesGetIndexCount(handle)) 
   

@@ -130,7 +130,7 @@ static inline struct G_REQUEST_CRITERION om_GRequestCriterion(int indexLabel,
 } // om_GRequestCriterion
 
 
-// Add criterion. When last criterion, ensure the flags are set properly:
+// Add criterion. When last criterion, the function ensures the flags are set properly:
 // - first criterion:
 //   + no flag set if unique criterion
 //   + AND (<other criteria) otherwise
@@ -174,18 +174,17 @@ int GRequestCriteriaAdd(struct G_REQUEST_CRITERION *s_me, int meCountMax, int *a
 // Ret:
 // - RETURNED: Ok
 // - -1: anomaly is raised
-int l_GIndexesSequenceReset(G_INDEXES_HANDLE handle,
-  const struct G_REQUEST_CRITERION *ap_1stGRequestCriterion, char b_descending,
-  char *indexSequenceBuffer) ; 
+int l_GIndexesSequenceReset(G_INDEXES_HANDLE handle, char *indexSequenceBuffer,
+  const struct G_REQUEST_CRITERION *ap_1stGRequestCriterion, char b_descending);
 
 // Update index iterator sequence: NEXT.
 //
 // Passed:
 // - handle: 
+// - *indexSequenceBuffer : iterator sequence "current"
 // - sp_gRequestCriteria: "rectified" criteria op. flags (see GRequestCriteriaAdd() above)
 // - gRequestCriterionCount
 // - b_descending:
-// - *indexSequenceBuffer : iterator sequence "current"
 //
 // Changed:
 // - *indexSequenceBuffer : iterator sequence "next"
@@ -196,17 +195,17 @@ int l_GIndexesSequenceReset(G_INDEXES_HANDLE handle,
 // Ret:
 // - RETURNED: Ok
 // - -1: anomaly is raised
-int l_GIndexesSequenceNext(G_INDEXES_HANDLE handle,
+int l_GIndexesSequenceNext(G_INDEXES_HANDLE handle, char *indexSequenceBuffer,
   const struct G_REQUEST_CRITERION *sp_gRequestCriteria, int gRequestCriterionCount,
-  char b_descending, char *indexSequenceBuffer, int *an_entry);
+  char b_descending, int *an_entry);
 
 
 // Get current entry in index sequence.
 //
 // Passed:
 // - handle:
-// - sp_gRequestCriteria: "rectified" criteria op. flags (see GRequestCriteriaAdd() above)
 // - *p_indexSequenceBuffer:
+// - sp_gRequestCriteria: "rectified" criteria op. flags (see GRequestCriteriaAdd() above)
 //
 // Changed:
 // - *an_entry: 
@@ -216,9 +215,8 @@ int l_GIndexesSequenceNext(G_INDEXES_HANDLE handle,
 // Ret:
 // - RETURNED: Ok
 // - -1: anomaly is raised
-int l_GIndexesSequenceCurrent(G_INDEXES_HANDLE handle,
-  const struct G_REQUEST_CRITERION *sp_gRequestCriteria, const char *p_indexSequenceBuffer,
-  int *an_entry);
+int l_GIndexesSequenceCurrent(G_INDEXES_HANDLE handle,const char *p_indexSequenceBuffer,
+  const struct G_REQUEST_CRITERION *sp_gRequestCriteria, int *an_entry);
 
 
 
