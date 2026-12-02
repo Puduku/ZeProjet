@@ -344,13 +344,13 @@ m_DEFINE_ENUM_ALIAS_END()
 // - int criterionCount:
 // - indexLabel1: (1st criterion) >= 0: see GreenCollectionCreateInstance()
 // - indexSeekFlags1: (1st criterion)
-// - cr_gKeys1:  (1st criterion) search key(s) value(s) of item (regarding index) ;
+// - cfr_gKeys1:  (1st criterion) search key(s) value(s) of item (regarding index) ;
 //   not significant without actual index seek flag (INDEX_SEEK_FLAGS__ANY)
 // - optional criteria (...) : when criterionCount > 1
 //  + criteriaOpFlags1 : CRITERIA_OP_FLAG__OR and CRITERIA_OP_FLAG__CLOSE* are not allowed
 //  + indexLabel2:
 //  + c_indexSeekFlags2:
-//  + cr_gKeys2: 
+//  + cfr_gKeys2: 
 //  + criteriaOpFlags2 :
 //  (etc.)
 // 
@@ -363,13 +363,13 @@ m_DEFINE_ENUM_ALIAS_END()
 // - -1: unexpected problem ; anomaly is raised
 int GreenCollectionIndexRequest(GREEN_COLLECTION_HANDLE cp_handle,
   char* nf_indexFetch5AutomaticBuffer, int criterionCount, int indexLabel1,
-  unsigned int indexSeekFlags1, void *cr_gKeys1, ...);
+  unsigned int indexSeekFlags1, void *cfr_gKeys1, ...);
 
 
 // #SEE GreenCollectionIndexRequest <greenItem> <keys>
 int GreenCollectionIndexRequestV(GREEN_COLLECTION_HANDLE cp_handle,
   char* nf_indexFetch5AutomaticBuffer, int criterionCount, int indexLabel1,
-  unsigned int indexSeekFlags1, void *cr_gKeys1, va_list extraCriteria);
+  unsigned int indexSeekFlags1, void *cfr_gKeys1, va_list extraCriteria);
 
 
 //

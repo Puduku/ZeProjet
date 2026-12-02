@@ -39,7 +39,7 @@ int o_IndexSequenceNew(char *meBuffer) ;
 
 // 
 // Ret: index sequence buffer size
-int o_IndexSequenceSize(void);   
+int o_IndexSequenceSize(int criterionCountMax, int n_gKeySize, int gKeyCountMax);   
 
 
 // G-Request criteria:
@@ -107,7 +107,7 @@ m_DEFINE_ENUM_ALIAS_END()
 struct G_REQUEST_CRITERION {
   int indexLabel;
   unsigned int indexSeekFlags;
-  void *cr_gKeys; // Only significant with Key-based seek flag(s)
+  void *cfr_gKeys; // Only significant with Key-based seek flag(s)
   unsigned int criteriaOpFlags;
 } ;
 
@@ -117,54 +117,56 @@ struct G_REQUEST_CRITERION {
 // Passed:
 // - indexLabel:
 // - indexSeekFlags:
-// - cr_gKeys: only significant with Key-based seek flag(s) 
+// - cfr_gKeys: only significant with Key-based seek flag(s) 
 // - criteriaOpFlags:
 //
 // Returned:
 // - request criterion
 static inline struct G_REQUEST_CRITERION om_GRequestCriterion(int indexLabel,
-  unsigned int indexSeekFlags, void* cr_gKeys, unsigned int criteriaOpFlags) {
+  unsigned int indexSeekFlags, void* cfr_gKeys, unsigned int criteriaOpFlags) {
   struct G_REQUEST_CRITERION me = { .indexLabel = indexLabel,
-    .indexSeekFlags = indexSeekFlags, .cr_gKeys = cr_gKeys, .criteriaOpFlags = criteriaOpFlags };
+    .indexSeekFlags = indexSeekFlags, .cfr_gKeys = cfr_gKeys, .criteriaOpFlags = criteriaOpFlags };
   return me;
 } // om_GRequestCriterion
 
 
-// Add criterion. When last criterion, the function ensures the flags are set properly:
+//int GRequestCriteriaAdd(struct G_REQUEST_CRITERION *s_me, int meCountMax, int *a_meCount,
+//  struct G_REQUEST_CRITERION criterion, char b_lastCriterion) ;
+
+
+// Add criterion to index sequence. When last criterion, the function ensures the flags are set
+// properly:
 // - first criterion:
 //   + no flag set if unique criterion
-//   + AND (<other criteria) otherwise
+//   + AND (<other criteria>) otherwise
 // - other criteria:
 //   + AND op. always wrapped by brackets to ensure precedence over OR op.
 //   + last criterion terninated properly with closing brackets
 //
 // Passed:
-// - s_me: before (potential) rectification...
-// - meCountMax: MAX number of criteria (>= 1)
-// - *a_meCount: number of criteria (>= 1)
-// - criterion:
-// - b_lastCriterion:
+// - me: state before (potential) criteria rectification...
+// - criterionCountMax: MAX number of criteria (>= 1)
+// - criterion: criterion to add
+// - b_lastCriterion: last criterion ? (true / false)
 //
 // Changed:
-// - *s_me: possibly rectifed
-// - *a_meCount: number of criteria (>= 1)
+// - *s_me: new criterion added; set of criteria possibly rectifed
 //
 // Ret:
 // - COMPLETED__OK:
 // - COMPLETED__BUT: (only possible when last criterion) rectification was necessary
-int GRequestCriteriaAdd(struct G_REQUEST_CRITERION *s_me, int meCountMax, int *a_meCount,
+int IndexSequenceAddCriterion(char *me, int criterionCountMax, int n_gKeySize, int gKeyCountMax,
   struct G_REQUEST_CRITERION criterion, char b_lastCriterion) ;
-
 
 
 #define b_ASCENDING b_FALSE0
 #define b_DESCENDING b_TRUE
 
-// (re-)set index iterator sequence according to the 1st criterion 
+// (re-)set index iterator sequence according to the 1st criterion of the sequence 
 //
 // Passed:
 // - handle: 
-// - ap_1stGRequestCriterion: "rectified" criteria (see GRequestCriteriaAdd() above)
+// - indexSequenceBuffer: sequence with "rectified" criteria  
 // - b_descending: indicating "direction" of "soft reset" 
 //
 // Changed:
@@ -174,20 +176,17 @@ int GRequestCriteriaAdd(struct G_REQUEST_CRITERION *s_me, int meCountMax, int *a
 // Ret:
 // - RETURNED: Ok
 // - -1: anomaly is raised
-int l_GIndexesSequenceReset(G_INDEXES_HANDLE handle, char *indexSequenceBuffer,
-  const struct G_REQUEST_CRITERION *ap_1stGRequestCriterion, char b_descending);
+int l_GIndexesSequenceReset(G_INDEXES_HANDLE handle, char *indexSequenceBuffer, char b_descending);
 
 // Update index iterator sequence: NEXT.
 //
 // Passed:
 // - handle: 
-// - *indexSequenceBuffer : iterator sequence "current"
-// - sp_gRequestCriteria: "rectified" criteria op. flags (see GRequestCriteriaAdd() above)
-// - gRequestCriterionCount
+// - indexSequenceBuffer: sequence with "rectified" criteria; iterator sequence "current" 
 // - b_descending:
 //
 // Changed:
-// - *indexSequenceBuffer : iterator sequence "next"
+// - indexSequenceBuffer : iterator sequence "next"
 // - *an_entry: item entry to retrieve : 
 //   + -1 special value : not found, that is "disabled" or "no more"
 //   + >= 0: corresponding entry
@@ -195,17 +194,15 @@ int l_GIndexesSequenceReset(G_INDEXES_HANDLE handle, char *indexSequenceBuffer,
 // Ret:
 // - RETURNED: Ok
 // - -1: anomaly is raised
-int l_GIndexesSequenceNext(G_INDEXES_HANDLE handle, char *indexSequenceBuffer,
-  const struct G_REQUEST_CRITERION *sp_gRequestCriteria, int gRequestCriterionCount,
-  char b_descending, int *an_entry);
+int l_GIndexesSequenceNext(G_INDEXES_HANDLE handle, char *indexSequenceBuffer, char b_descending,
+  int *an_entry);
 
 
 // Get current entry in index sequence.
 //
 // Passed:
 // - handle:
-// - *p_indexSequenceBuffer:
-// - sp_gRequestCriteria: "rectified" criteria op. flags (see GRequestCriteriaAdd() above)
+// - p_indexSequenceBuffer: sequence with "rectified" criteria; iterator sequence "current" 
 //
 // Changed:
 // - *an_entry: 
@@ -216,7 +213,7 @@ int l_GIndexesSequenceNext(G_INDEXES_HANDLE handle, char *indexSequenceBuffer,
 // - RETURNED: Ok
 // - -1: anomaly is raised
 int l_GIndexesSequenceCurrent(G_INDEXES_HANDLE handle,const char *p_indexSequenceBuffer,
-  const struct G_REQUEST_CRITERION *sp_gRequestCriteria, int *an_entry);
+  int *an_entry);
 
 
 

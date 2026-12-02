@@ -18,7 +18,7 @@
 // --------------
 
 
-struct INDEX_SEQUENCE {
+struct INDEX_SEQUENCE_HEADER {
   // index entries "blocks":
   int indexEntryBlockCount2; // between 0 and 2 : 0 => 'disabled' ; >0 -> 'enabled' 
   struct INDEX_ENTRY_BLOCK indexEntryBlocks2[2];
@@ -31,19 +31,48 @@ struct INDEX_SEQUENCE {
     // - cv_lastIndexEntry => Ascending:"no more", Descending:"soft reset" 
   const struct INDEX_ENTRY_BLOCK *cv_indexEntryBlockPtr; // "block" corresponding to "current"
     // index entry 
+   
+  int i_criterionCount;
+  char b_lastCriterion;
+//  char b_descending;
 } ;
 
 // Public function; see .h
 int o_IndexSequenceNew(char *meBuffer) { m_DIGGY_BOLLARD()
-  struct INDEX_SEQUENCE* mePtr = (struct INDEX_SEQUENCE*) meBuffer;
-  mePtr->indexEntryBlockCount2 = 0;
+  struct INDEX_SEQUENCE_HEADER* meHeaderPtr = (struct INDEX_SEQUENCE_HEADER*) meBuffer;
+  meHeaderPtr->indexEntryBlockCount2 = 0;
+  meHeaderPtr->i_criterionCount = 0;
+  meHeaderPtr->b_lastCriterion = b_FALSE0;
+//  meHeaderPtr->.b_descending = b_ASCENDING;
   m_DIGGY_RETURN(RETURNED)
 } // o_IndexSequenceNew
 
 // Public function; see .h
-int o_IndexSequenceSize(void) { m_DIGGY_BOLLARD()
-  m_DIGGY_RETURN(sizeof(struct INDEX_SEQUENCE))
+int o_IndexSequenceSize(int criterionCountMax, int n_gKeySize, int gKeyCountMax) { m_DIGGY_BOLLARD()
+m_ASSERT(criterionCountMax >= 1)
+  m_DIGGY_RETURN(sizeof(struct INDEX_SEQUENCE_HEADER) + 
+    sizeof(struct G_REQUEST_CRITERION)*criterionCountMax + (n_gKeySize >= 0?
+    n_gKeySize* gKeyCountMax* (criterionCountMax-1): 0)) 
 } // o_IndexSequenceSize
+
+
+// Passed:
+// - *p_me: index fetch dynamic buffer:
+static struct G_REQUEST_CRITERION* o_IndexSequenceGetGRequestCriteria(const char *p_me) {
+  m_DIGGY_BOLLARD_S()
+  m_DIGGY_RETURN((struct G_REQUEST_CRITERION*) (p_me + sizeof(struct INDEX_SEQUENCE_HEADER)))
+} // o_IndexSequenceGetGRequestCriteria
+
+
+// Passed:
+// - *p_me: index fetch dynamic buffer:
+static char* o_IndexSequenceGetExtraGKeysArray(char *me, int criterionCountMax) {
+  m_DIGGY_BOLLARD_S()
+  m_DIGGY_RETURN( me + (sizeof(struct INDEX_SEQUENCE_HEADER) + sizeof(
+    struct G_REQUEST_CRITERION)*(criterionCountMax-1)) )
+} // o_IndexSequenceGetExtraGKeysArray
+
+
 
 
 // G-REQUEST CRITERIA: 
@@ -118,9 +147,30 @@ static inline int g_GRequestCriteriaRectifyOpFlags(struct G_REQUEST_CRITERION *s
   m_DIGGY_RETURN(completed)
 } // GRequestCriteriaRectifyOpFlags
 
-// Public function; see .h
-int GRequestCriteriaAdd(struct G_REQUEST_CRITERION *s_me, int meCountMax, int *a_meCount,
-  struct G_REQUEST_CRITERION criterion, char b_lastCriterion) { m_DIGGY_BOLLARD()
+// Add criterion. When last criterion, the function ensures the flags are set properly:
+// - first criterion:
+//   + no flag set if unique criterion
+//   + AND (<other criteria>) otherwise
+// - other criteria:
+//   + AND op. always wrapped by brackets to ensure precedence over OR op.
+//   + last criterion terninated properly with closing brackets
+//
+// Passed:
+// - s_me: before (potential) rectification...
+// - meCountMax: MAX number of criteria (>= 1)
+// - *a_meCount: current number of criteria (>= 1)
+// - criterion:
+// - b_lastCriterion:
+//
+// Changed:
+// - *s_me: possibly rectifed
+// - *a_meCount: updated number of criteria (>= 1)
+//
+// Ret:
+// - COMPLETED__OK:
+// - COMPLETED__BUT: (only possible when last criterion) rectification was necessary
+static inline int m_GRequestCriteriaAdd(struct G_REQUEST_CRITERION *s_me, int meCountMax,
+  int *a_meCount, struct G_REQUEST_CRITERION criterion, char b_lastCriterion) { m_DIGGY_BOLLARD()
 
   m_ARRAY_ADD_ITEM(s_me, meCountMax, *a_meCount, criterion)
 
@@ -128,8 +178,29 @@ int GRequestCriteriaAdd(struct G_REQUEST_CRITERION *s_me, int meCountMax, int *a
   if (b_lastCriterion) m_TRACK_IF((completed = g_GRequestCriteriaRectifyOpFlags(s_me, *a_meCount))
     < 0)
   m_DIGGY_RETURN(completed)
-} // GRequestCriteriaAdd
+} // m_GRequestCriteriaAdd
 
+// Public function; see .h
+int IndexSequenceAddCriterion(char *me, int criterionCountMax, int n_gKeySize, int gKeyCountMax,
+  struct G_REQUEST_CRITERION criterion, char b_lastCriterion) {
+  m_DIGGY_BOLLARD()
+  struct INDEX_SEQUENCE_HEADER* meHeaderPtr = (struct INDEX_SEQUENCE_HEADER*) me;
+  m_ASSERT(!meHeaderPtr->b_lastCriterion)
+  if (n_gKeySize >= 0 && meHeaderPtr->i_criterionCount > 0 && 
+    b_FLAGS_OFF(criterion.indexSeekFlags,INDEX_SEEK_FLAGS__ANY)) {
+    char *gKeysPtr = o_IndexSequenceGetExtraGKeysArray(me,criterionCountMax) + n_gKeySize *
+      gKeyCountMax * (meHeaderPtr->i_criterionCount-1);
+    memcpy(gKeysPtr,(const char*)criterion.cfr_gKeys, n_gKeySize * gKeyCountMax);
+    criterion.cfr_gKeys = gKeysPtr;
+  } // if
+
+  int completed = m_GRequestCriteriaAdd(o_IndexSequenceGetGRequestCriteria(me),
+    criterionCountMax, &(meHeaderPtr->i_criterionCount),criterion,b_lastCriterion);
+  if (b_lastCriterion) meHeaderPtr->b_lastCriterion = b_TRUE;
+  m_TRACK_IF(completed < 0)
+
+  m_DIGGY_RETURN(completed)
+} // IndexSequenceAddCriterion
 
 // GC-EVALUATOR:
 // ------------
@@ -271,14 +342,17 @@ m_DIGGY_VAR_GEN(status,c)
 
 
 // Public function; see .h
-int l_GIndexesSequenceReset(G_INDEXES_HANDLE handle,char *indexSequenceBuffer,
-  const struct G_REQUEST_CRITERION *ap_1stGRequestCriterion, char b_descending) { m_DIGGY_BOLLARD()
+int l_GIndexesSequenceReset(G_INDEXES_HANDLE handle,char *indexSequenceBuffer, char b_descending) {
+  m_DIGGY_BOLLARD()
+  const struct G_REQUEST_CRITERION *ap_1stGRequestCriterion = o_IndexSequenceGetGRequestCriteria(
+    indexSequenceBuffer);
   m_ASSERT(ap_1stGRequestCriterion->indexLabel < o_GIndexesGetIndexCount(handle)) 
 m_DIGGY_VAR_INDEX_SEEK_FLAGS(ap_1stGRequestCriterion->indexSeekFlags)
-m_DIGGY_VAR_P(ap_1stGRequestCriterion->cr_gKeys)
+m_DIGGY_VAR_P(ap_1stGRequestCriterion->cfr_gKeys)
 
-  struct INDEX_SEQUENCE *a_indexSequence = (struct INDEX_SEQUENCE*)indexSequenceBuffer;
-  a_indexSequence->indexEntryBlockCount2 = 0; // Empty ("disabled") selection a priori
+  struct INDEX_SEQUENCE_HEADER *a_indexSequenceHeader =
+    (struct INDEX_SEQUENCE_HEADER*)indexSequenceBuffer;
+  a_indexSequenceHeader->indexEntryBlockCount2 = 0; // Empty ("disabled") selection a priori
   int itemCount = o_GIndexesGetItemCount(handle);
   if (itemCount > 0) { 
 m_DIGGY_VAR_INDEX_SEEK_FLAGS(ap_1stGRequestCriterion->indexSeekFlags)
@@ -291,9 +365,9 @@ m_DIGGY_VAR_INDEX_SEEK_FLAGS(ap_1stGRequestCriterion->indexSeekFlags)
       int top = UNDEFINED;
       int n_indexEntry = UNDEFINED;
       struct INDEX_ENTRY_BLOCK c_indexEntries; // UNDEFINED
-m_DIGGY_VAR_P(ap_1stGRequestCriterion->cr_gKeys)
-      m_TRACK_IF(GIndexesBSearch(handle,ap_1stGRequestCriterion->indexLabel, -1,ap_1stGRequestCriterion->cr_gKeys, &n_indexEntry,&top,
-        &c_indexEntries) != RETURNED);
+m_DIGGY_VAR_P(ap_1stGRequestCriterion->cfr_gKeys)
+      m_TRACK_IF(GIndexesBSearch(handle,ap_1stGRequestCriterion->indexLabel, -1,
+        ap_1stGRequestCriterion->cfr_gKeys, &n_indexEntry,&top, &c_indexEntries) != RETURNED);
       switch (ap_1stGRequestCriterion->indexSeekFlags) {
       case INDEX_SEEK_FLAGS__EQUAL:
         if (n_indexEntry != -1) {
@@ -325,24 +399,25 @@ m_DIGGY_VAR_P(ap_1stGRequestCriterion->cr_gKeys)
     } // if 
 
     if (n_firstIndexEntry >= 0 && n_lastIndexEntry >= 0 && n_firstIndexEntry > n_lastIndexEntry) {
-      a_indexSequence->indexEntryBlockCount2 = 2; 
-      a_indexSequence->indexEntryBlocks2[0].first = 0;
-      a_indexSequence->indexEntryBlocks2[0].last = n_lastIndexEntry;
-      a_indexSequence->indexEntryBlocks2[1].first = n_firstIndexEntry;
-      a_indexSequence->cv_lastIndexEntry = a_indexSequence->indexEntryBlocks2[1].last =
+      a_indexSequenceHeader->indexEntryBlockCount2 = 2; 
+      a_indexSequenceHeader->indexEntryBlocks2[0].first = 0;
+      a_indexSequenceHeader->indexEntryBlocks2[0].last = n_lastIndexEntry;
+      a_indexSequenceHeader->indexEntryBlocks2[1].first = n_firstIndexEntry;
+      a_indexSequenceHeader->cv_lastIndexEntry = a_indexSequenceHeader->indexEntryBlocks2[1].last =
         itemCount-1;
     } else if (n_firstIndexEntry >= 0 || n_lastIndexEntry >= 0) {
-      a_indexSequence->indexEntryBlockCount2 = 1; 
+      a_indexSequenceHeader->indexEntryBlockCount2 = 1; 
       if (n_firstIndexEntry < 0) n_firstIndexEntry = 0;
       if (n_lastIndexEntry < 0) n_lastIndexEntry = itemCount-1;
-      a_indexSequence->indexEntryBlocks2[0].first = n_firstIndexEntry;
-      a_indexSequence->cv_lastIndexEntry =
-        a_indexSequence->indexEntryBlocks2[0].last = n_lastIndexEntry;
+      a_indexSequenceHeader->indexEntryBlocks2[0].first = n_firstIndexEntry;
+      a_indexSequenceHeader->cv_lastIndexEntry =
+        a_indexSequenceHeader->indexEntryBlocks2[0].last = n_lastIndexEntry;
     } // if
     // Prime the pump: ("soft reset")
-    a_indexSequence->ci_indexEntryCursor = (b_descending? a_indexSequence->cv_lastIndexEntry
-      + 1: a_indexSequence->indexEntryBlocks2[0].first - 1);
-    a_indexSequence->cv_indexEntryBlockPtr = a_indexSequence->indexEntryBlocks2;
+    a_indexSequenceHeader->ci_indexEntryCursor = (b_descending?
+      a_indexSequenceHeader->cv_lastIndexEntry + 1:
+      a_indexSequenceHeader->indexEntryBlocks2[0].first - 1);
+    a_indexSequenceHeader->cv_indexEntryBlockPtr = a_indexSequenceHeader->indexEntryBlocks2;
   } // if
 
   m_DIGGY_RETURN(RETURNED)
@@ -366,43 +441,43 @@ m_DIGGY_VAR_P(ap_1stGRequestCriterion->cr_gKeys)
 // - RETURNED: Ok
 // - -1: anomaly is raised
 static inline int ml_GIndexesSequenceNextInternal(G_INDEXES_HANDLE handle,
-  struct INDEX_SEQUENCE *a_indexSequence,  int indexLabel, char b_descending, int *an_entry) {
+  struct INDEX_SEQUENCE_HEADER *a_indexSequenceHeader,  int indexLabel, char b_descending, int *an_entry) {
   m_DIGGY_BOLLARD_S()
   *an_entry = -1; // "disabled" / "No more" a priori
-  if (a_indexSequence->indexEntryBlockCount2 > 0) { // "enabled"
+  if (a_indexSequenceHeader->indexEntryBlockCount2 > 0) { // "enabled"
     if (b_descending) {
-      if (a_indexSequence->ci_indexEntryCursor >= a_indexSequence->indexEntryBlocks2[0].first) { 
+      if (a_indexSequenceHeader->ci_indexEntryCursor >= a_indexSequenceHeader->indexEntryBlocks2[0].first) { 
         // NOT YET "no more"...
-        if (a_indexSequence->ci_indexEntryCursor > a_indexSequence->cv_lastIndexEntry) {
+        if (a_indexSequenceHeader->ci_indexEntryCursor > a_indexSequenceHeader->cv_lastIndexEntry) {
           // "soft reset"
-          a_indexSequence->ci_indexEntryCursor = (a_indexSequence->cv_indexEntryBlockPtr =
-            a_indexSequence->indexEntryBlocks2 + a_indexSequence->indexEntryBlockCount2 - 1)->last;
-        } else if (--(a_indexSequence->ci_indexEntryCursor) <
-          a_indexSequence->cv_indexEntryBlockPtr->first && a_indexSequence->cv_indexEntryBlockPtr >
-          a_indexSequence->indexEntryBlocks2) {
+          a_indexSequenceHeader->ci_indexEntryCursor = (a_indexSequenceHeader->cv_indexEntryBlockPtr =
+            a_indexSequenceHeader->indexEntryBlocks2 + a_indexSequenceHeader->indexEntryBlockCount2 - 1)->last;
+        } else if (--(a_indexSequenceHeader->ci_indexEntryCursor) <
+          a_indexSequenceHeader->cv_indexEntryBlockPtr->first && a_indexSequenceHeader->cv_indexEntryBlockPtr >
+          a_indexSequenceHeader->indexEntryBlocks2) {
           // Pass to next block:
-          a_indexSequence->ci_indexEntryCursor = (--(a_indexSequence->cv_indexEntryBlockPtr))->last;
+          a_indexSequenceHeader->ci_indexEntryCursor = (--(a_indexSequenceHeader->cv_indexEntryBlockPtr))->last;
         } // if
-        if (a_indexSequence->ci_indexEntryCursor >= a_indexSequence->indexEntryBlocks2[0].first) 
+        if (a_indexSequenceHeader->ci_indexEntryCursor >= a_indexSequenceHeader->indexEntryBlocks2[0].first) 
           // STILL NOT YET "no more"
-          *an_entry = o_GIndexesGetItemEntry(handle,indexLabel,a_indexSequence->ci_indexEntryCursor);
+          *an_entry = o_GIndexesGetItemEntry(handle,indexLabel,a_indexSequenceHeader->ci_indexEntryCursor);
       } // if
     } else { // Ascending...
-      if (a_indexSequence->ci_indexEntryCursor <= a_indexSequence->cv_lastIndexEntry) { 
+      if (a_indexSequenceHeader->ci_indexEntryCursor <= a_indexSequenceHeader->cv_lastIndexEntry) { 
         // NOT YET "no more"...
-        if (a_indexSequence->ci_indexEntryCursor < a_indexSequence->indexEntryBlocks2[0].first) {
+        if (a_indexSequenceHeader->ci_indexEntryCursor < a_indexSequenceHeader->indexEntryBlocks2[0].first) {
           // "soft reset"
-          a_indexSequence->ci_indexEntryCursor = (a_indexSequence->cv_indexEntryBlockPtr =
-            a_indexSequence->indexEntryBlocks2)->first;
-        } else if (++(a_indexSequence->ci_indexEntryCursor) >
-          a_indexSequence->cv_indexEntryBlockPtr->last && a_indexSequence->cv_indexEntryBlockPtr <
-          a_indexSequence->indexEntryBlocks2 + a_indexSequence->indexEntryBlockCount2 - 1) {
+          a_indexSequenceHeader->ci_indexEntryCursor = (a_indexSequenceHeader->cv_indexEntryBlockPtr =
+            a_indexSequenceHeader->indexEntryBlocks2)->first;
+        } else if (++(a_indexSequenceHeader->ci_indexEntryCursor) >
+          a_indexSequenceHeader->cv_indexEntryBlockPtr->last && a_indexSequenceHeader->cv_indexEntryBlockPtr <
+          a_indexSequenceHeader->indexEntryBlocks2 + a_indexSequenceHeader->indexEntryBlockCount2 - 1) {
           // Pass to next block:
-          a_indexSequence->ci_indexEntryCursor = (++(a_indexSequence->cv_indexEntryBlockPtr))->first;
+          a_indexSequenceHeader->ci_indexEntryCursor = (++(a_indexSequenceHeader->cv_indexEntryBlockPtr))->first;
         } // if
-        if (a_indexSequence->ci_indexEntryCursor <= a_indexSequence->cv_lastIndexEntry) 
+        if (a_indexSequenceHeader->ci_indexEntryCursor <= a_indexSequenceHeader->cv_lastIndexEntry) 
           // STILL NOT YET "no more"
-          *an_entry = o_GIndexesGetItemEntry(handle,indexLabel,a_indexSequence->ci_indexEntryCursor);
+          *an_entry = o_GIndexesGetItemEntry(handle,indexLabel,a_indexSequenceHeader->ci_indexEntryCursor);
       } // if
     } // if
   } // if
@@ -457,16 +532,18 @@ static int ml_GIndexesSeekEntryEquate(G_INDEXES_HANDLE handle, int indexLabel, i
 } // ml_GIndexesSeekEntryEquate
 
 // Public function; see .h
-int l_GIndexesSequenceNext(G_INDEXES_HANDLE handle,char *indexSequenceBuffer,
-  const struct G_REQUEST_CRITERION *sp_gRequestCriteria, int gRequestCriterionCount,
-  char b_descending, int *an_entry) { m_DIGGY_BOLLARD_S()
+int l_GIndexesSequenceNext(G_INDEXES_HANDLE handle,char *indexSequenceBuffer, char b_descending,
+  int *an_entry) { m_DIGGY_BOLLARD_S()
+  const struct G_REQUEST_CRITERION *sp_gRequestCriteria = o_IndexSequenceGetGRequestCriteria(
+    indexSequenceBuffer);
   m_ASSERT(sp_gRequestCriteria[0].indexLabel < o_GIndexesGetIndexCount(handle)) 
   struct GC_EVALUATOR gcEvaluator = { UNDEFINED } ;
   m_C_STACK_INIT(gcEvaluator,5)
 
   char status = (char)UNDEFINED;
   do {
-    m_TRACK_IF(ml_GIndexesSequenceNextInternal(handle,(struct INDEX_SEQUENCE*)indexSequenceBuffer,
+   struct INDEX_SEQUENCE_HEADER* indexSequencePtr = (struct INDEX_SEQUENCE_HEADER*) indexSequenceBuffer; 
+    m_TRACK_IF(ml_GIndexesSequenceNextInternal(handle,(struct INDEX_SEQUENCE_HEADER*)indexSequenceBuffer,
       sp_gRequestCriteria[0].indexLabel, b_descending, an_entry) != RETURNED) 
     if (*an_entry >= 0) {
       const struct G_REQUEST_CRITERION* p_gRequestCriterionPtr = sp_gRequestCriteria;
@@ -474,13 +551,13 @@ int l_GIndexesSequenceNext(G_INDEXES_HANDLE handle,char *indexSequenceBuffer,
       m_TRACK_IF(m_GcEvaluatorReset(&gcEvaluator) != RETURNED)
       signed char nb_passed = b_TRUE; // 1st iteration  
       char cb_boost = b_FALSE0; // Not significant for 1st iteration 
-      int i = 0; for (; i < gRequestCriterionCount; i++, p_gRequestCriterionPtr++) {
+      int i = 0; for (; i < indexSequencePtr->i_criterionCount; i++, p_gRequestCriterionPtr++) {
         if (i > 0) {
           if (cb_boost) nb_passed = -1; else {
             int answer = UNDEFINED;
             m_TRACK_IF((answer = ml_GIndexesSeekEntryEquate(handle,
               p_gRequestCriterionPtr->indexLabel,*an_entry,
-              p_gRequestCriterionPtr->indexSeekFlags, p_gRequestCriterionPtr->cr_gKeys)) < 0)
+              p_gRequestCriterionPtr->indexSeekFlags, p_gRequestCriterionPtr->cfr_gKeys)) < 0)
             nb_passed = (answer == ANSWER__YES);
           } // if
         } // if
@@ -503,15 +580,19 @@ m_DIGGY_VAR_GEN(status,c)
 
 // Public function; see .h
 int l_GIndexesSequenceCurrent(G_INDEXES_HANDLE handle, const char *p_indexSequenceBuffer,
-  const struct G_REQUEST_CRITERION *sp_gRequestCriteria, int *an_entry) { m_DIGGY_BOLLARD()
-  const struct INDEX_SEQUENCE* ap_indexSequence = (struct INDEX_SEQUENCE*)p_indexSequenceBuffer;
+  int *an_entry) { m_DIGGY_BOLLARD()
+  const struct G_REQUEST_CRITERION *sp_gRequestCriteria = o_IndexSequenceGetGRequestCriteria(
+    p_indexSequenceBuffer);
+  const struct INDEX_SEQUENCE_HEADER* ap_indexSequenceHeader =
+    (struct INDEX_SEQUENCE_HEADER*)p_indexSequenceBuffer;
   m_ASSERT(sp_gRequestCriteria[0].indexLabel < o_GIndexesGetIndexCount(handle)) 
   
-  if (ap_indexSequence->indexEntryBlockCount2 > 0 && ap_indexSequence->ci_indexEntryCursor >= 
-    ap_indexSequence->indexEntryBlocks2[0].first && ap_indexSequence->ci_indexEntryCursor <=
-    ap_indexSequence->cv_lastIndexEntry)
+  if (ap_indexSequenceHeader->indexEntryBlockCount2 > 0 &&
+    ap_indexSequenceHeader->ci_indexEntryCursor >=
+    ap_indexSequenceHeader->indexEntryBlocks2[0].first &&
+    ap_indexSequenceHeader->ci_indexEntryCursor <= ap_indexSequenceHeader->cv_lastIndexEntry)
     *an_entry = o_GIndexesGetItemEntry(handle,sp_gRequestCriteria[0].indexLabel,
-      ap_indexSequence->ci_indexEntryCursor);
+      ap_indexSequenceHeader->ci_indexEntryCursor);
   else *an_entry = -1; // No current item 
 
   m_DIGGY_RETURN(RETURNED)
