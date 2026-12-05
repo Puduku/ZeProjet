@@ -14,9 +14,116 @@
 #include "c-ansi/testy-diggy.h"
 
 
+// G-REQUEST CRITERIA: 
+// ------------------
+
+// Ensure criteria op flags all set properly for actual criteria evaluation
+//
+// Passed:
+// - s_meArray:
+// - meCount: >= 1 
+//
+// Ret:
+// - COMPLETED__OK: Ok (no rectification)
+// - COMPLETED__BUT: criteria op. flags needed rectification
+// - -1: unexpected problem; anomaly is raised
+static inline int g_GRequestCriteriaRectifyOpFlags(struct G_REQUEST_CRITERION *s_meArray,
+  int meCount) { m_DIGGY_BOLLARD()
+
+  int completed = COMPLETED__OK; // Not rectified a priori
+  int depth = 0;
+  if (meCount == 1) {
+    if (s_meArray[0].criteriaOpFlags != ALL_FLAGS_OFF0) completed = COMPLETED__BUT;
+    s_meArray[0].criteriaOpFlags = ALL_FLAGS_OFF0;
+    m_DIGGY_RETURN(completed)
+  } // if 
+
+  if (b_FLAGS_OFF(s_meArray[0].criteriaOpFlags,CRITERIA_OP_FLAG__AND)) {
+    completed = COMPLETED__BUT;
+    m_FLAGS_SET_ON(s_meArray[0].criteriaOpFlags,CRITERIA_OP_FLAG__AND)
+  } // if
+  int i = 0; for (; i < meCount; i++) {
+    int initialCriteriaOpFlags = s_meArray[i].criteriaOpFlags;      
+    if (b_FLAGS_ON(s_meArray[i].criteriaOpFlags,CRITERIA_OP_FLAG__OR)) {
+      // Ensure AND and OR ops are not enabled simultaneously
+      m_FLAGS_SET_OFF(s_meArray[i].criteriaOpFlags,CRITERIA_OP_FLAG__AND)
+      // Put needed bracket to clarify precedence between AND / OR ops. :
+      if (i > 0 && b_FLAGS_ON(s_meArray[i-1].criteriaOpFlags,CRITERIA_OP_FLAG__AND) &&
+        om_CriteriaOpFlagsOpenBracketCount(s_meArray[i].criteriaOpFlags) == 0) m_FLAGS_SET_ON(
+          s_meArray[i].criteriaOpFlags,CRITERIA_OP_FLAG__OPEN1)
+    } else if (b_FLAGS_ON(s_meArray[i].criteriaOpFlags,CRITERIA_OP_FLAG__AND) && i > 0 &&
+      b_FLAGS_ON(s_meArray[i-1].criteriaOpFlags,CRITERIA_OP_FLAG__OR) &&
+      om_CriteriaOpFlagsOpenBracketCount(s_meArray[i].criteriaOpFlags) == 0) m_FLAGS_SET_ON(
+        s_meArray[i].criteriaOpFlags,CRITERIA_OP_FLAG__OPEN1)
+    depth += om_CriteriaOpFlagsOpenBracketCount(s_meArray[i].criteriaOpFlags);
+    if (depth < om_CriteriaOpFlagsCloseBracketCount(s_meArray[i].criteriaOpFlags)) {
+      // Remove excessive closing brackets
+      m_FLAGS_SET_OFF(s_meArray[i].criteriaOpFlags,o_FLAGS3(CRITERIA_OP_FLAG__CLOSE1,
+        CRITERIA_OP_FLAG__CLOSE2, CRITERIA_OP_FLAG__CLOSE3)) 
+      switch (depth) {
+      case 0: 
+      break; case 1: m_FLAGS_SET_ON(s_meArray[i].criteriaOpFlags,CRITERIA_OP_FLAG__CLOSE1)
+      break; case 2: m_FLAGS_SET_ON(s_meArray[i].criteriaOpFlags,CRITERIA_OP_FLAG__CLOSE2)
+      break; default: m_FLAGS_SET_ON(s_meArray[i].criteriaOpFlags,CRITERIA_OP_FLAG__CLOSE3)
+      } // switch
+    } // if
+    m_ASSERT((depth -= om_CriteriaOpFlagsCloseBracketCount(s_meArray[i].criteriaOpFlags)) >= 0)
+    if (i == meCount - 1) {
+      if (depth - om_CriteriaOpFlagsCloseBracketCount(s_meArray[i].criteriaOpFlags) > 0) {
+        // Complete missing last closing brackets
+        m_FLAGS_SET_OFF(s_meArray[i].criteriaOpFlags,o_FLAGS3(CRITERIA_OP_FLAG__CLOSE1,
+          CRITERIA_OP_FLAG__CLOSE2,CRITERIA_OP_FLAG__CLOSE3))
+        switch (depth) {
+        case 0:
+        break; case 1: m_FLAGS_SET_ON(s_meArray[i].criteriaOpFlags,CRITERIA_OP_FLAG__CLOSE1)
+        break; case 2: m_FLAGS_SET_ON(s_meArray[i].criteriaOpFlags,CRITERIA_OP_FLAG__CLOSE2)
+        break; default: m_FLAGS_SET_ON(s_meArray[i].criteriaOpFlags,CRITERIA_OP_FLAG__CLOSE3)
+        } // switch
+      } // if  
+      m_ASSERT((depth -= om_CriteriaOpFlagsCloseBracketCount(s_meArray[i].criteriaOpFlags)) == 0)
+    } // if
+    if (s_meArray[i].criteriaOpFlags != initialCriteriaOpFlags) completed = COMPLETED__BUT;
+  } // for
+
+  m_DIGGY_RETURN(completed)
+} // GRequestCriteriaRectifyOpFlags
+
+// Add criterion. When last criterion, the function ensures the flags are set properly:
+// - first criterion:
+//   + no flag set if unique criterion
+//   + AND (<other criteria>) otherwise
+// - other criteria:
+//   + AND op. always wrapped by brackets to ensure precedence over OR op.
+//   + last criterion terninated properly with closing brackets
+//
+// Passed:
+// - s_meArray: before (potential) rectification...
+// - meCountMax: MAX number of criteria (>= 1)
+// - *a_meCount: current number of criteria (>= 1)
+// - criterion:
+// - b_lastCriterion:
+//
+// Changed:
+// - *s_meArray: possibly rectifed
+// - *a_meCount: updated number of criteria (>= 1)
+//
+// Ret:
+// - COMPLETED__OK:
+// - COMPLETED__BUT: (only possible when last criterion) rectification was necessary
+static inline int m_GRequestCriteriaAdd(struct G_REQUEST_CRITERION *s_meArray, int meCountMax,
+  int *a_meCount, struct G_REQUEST_CRITERION criterion, char b_lastCriterion) { m_DIGGY_BOLLARD()
+
+  m_ARRAY_ADD_ITEM(s_meArray, meCountMax, *a_meCount, criterion)
+
+  int completed = COMPLETED__OK; // a priori
+  if (b_lastCriterion) m_TRACK_IF((completed = g_GRequestCriteriaRectifyOpFlags(s_meArray, *a_meCount))
+    < 0)
+  m_DIGGY_RETURN(completed)
+} // m_GRequestCriteriaAdd
+
+
 // INDEX SEQUENCE:
 // --------------
-
 
 struct INDEX_SEQUENCE_HEADER {
   // index entries "blocks":
@@ -38,14 +145,14 @@ struct INDEX_SEQUENCE_HEADER {
 } ;
 
 // Public function; see .h
-int o_IndexSequenceNew(char *meBuffer) { m_DIGGY_BOLLARD()
-  struct INDEX_SEQUENCE_HEADER* meHeaderPtr = (struct INDEX_SEQUENCE_HEADER*) meBuffer;
-  meHeaderPtr->indexEntryBlockCount2 = 0;
-  meHeaderPtr->i_criterionCount = 0;
-  meHeaderPtr->b_lastCriterion = b_FALSE0;
-//  meHeaderPtr->.b_descending = b_ASCENDING;
+int o_IndexSequenceInit(char *z_me) { m_DIGGY_BOLLARD()
+  struct INDEX_SEQUENCE_HEADER* headerPtr = (struct INDEX_SEQUENCE_HEADER*) z_me;
+  headerPtr->indexEntryBlockCount2 = 0;
+  headerPtr->i_criterionCount = 0;
+  headerPtr->b_lastCriterion = b_FALSE0;
+//  headerPtr->.b_descending = b_ASCENDING;
   m_DIGGY_RETURN(RETURNED)
-} // o_IndexSequenceNew
+} // o_IndexSequenceInit
 
 // Public function; see .h
 int o_IndexSequenceSize(int criterionCountMax, int n_gKeySize, int gKeyCountMax) { m_DIGGY_BOLLARD()
@@ -71,114 +178,6 @@ static char* o_IndexSequenceGetExtraGKeysArray(char *me, int criterionCountMax) 
   m_DIGGY_RETURN( me + (sizeof(struct INDEX_SEQUENCE_HEADER) + sizeof(
     struct G_REQUEST_CRITERION)*(criterionCountMax-1)) )
 } // o_IndexSequenceGetExtraGKeysArray
-
-
-
-
-// G-REQUEST CRITERIA: 
-// ------------------
-
-// Ensure criteria op flags all set properly for actual criteria evaluation
-//
-// Passed:
-// - s_me:
-// - meCount: >= 1 
-//
-// Ret:
-// - COMPLETED__OK: Ok (no rectification)
-// - COMPLETED__BUT: criteria op. flags needed rectification
-// - -1: unexpected problem; anomaly is raised
-static inline int g_GRequestCriteriaRectifyOpFlags(struct G_REQUEST_CRITERION *s_me, int meCount) {
-  m_DIGGY_BOLLARD()
-
-  int completed = COMPLETED__OK; // Not rectified a priori
-  int depth = 0;
-  if (meCount == 1) {
-    if (s_me[0].criteriaOpFlags != ALL_FLAGS_OFF0) completed = COMPLETED__BUT;
-    s_me[0].criteriaOpFlags = ALL_FLAGS_OFF0;
-    m_DIGGY_RETURN(completed)
-  } // if 
-
-  if (b_FLAGS_OFF(s_me[0].criteriaOpFlags,CRITERIA_OP_FLAG__AND)) {
-    completed = COMPLETED__BUT;
-    m_FLAGS_SET_ON(s_me[0].criteriaOpFlags,CRITERIA_OP_FLAG__AND)
-  } // if
-  int i = 0; for (; i < meCount; i++) {
-    int initialCriteriaOpFlags = s_me[i].criteriaOpFlags;      
-    if (b_FLAGS_ON(s_me[i].criteriaOpFlags,CRITERIA_OP_FLAG__OR)) {
-      // Ensure AND and OR ops are not enabled simultaneously
-      m_FLAGS_SET_OFF(s_me[i].criteriaOpFlags,CRITERIA_OP_FLAG__AND)
-      // Put needed bracket to clarify precedence between AND / OR ops. :
-      if (i > 0 && b_FLAGS_ON(s_me[i-1].criteriaOpFlags,CRITERIA_OP_FLAG__AND) &&
-        om_CriteriaOpFlagsOpenBracketCount(s_me[i].criteriaOpFlags) == 0) m_FLAGS_SET_ON(
-          s_me[i].criteriaOpFlags,CRITERIA_OP_FLAG__OPEN1)
-    } else if (b_FLAGS_ON(s_me[i].criteriaOpFlags,CRITERIA_OP_FLAG__AND) && i > 0 &&
-      b_FLAGS_ON(s_me[i-1].criteriaOpFlags,CRITERIA_OP_FLAG__OR) &&
-      om_CriteriaOpFlagsOpenBracketCount(s_me[i].criteriaOpFlags) == 0) m_FLAGS_SET_ON(
-        s_me[i].criteriaOpFlags,CRITERIA_OP_FLAG__OPEN1)
-    depth += om_CriteriaOpFlagsOpenBracketCount(s_me[i].criteriaOpFlags);
-    if (depth < om_CriteriaOpFlagsCloseBracketCount(s_me[i].criteriaOpFlags)) {
-      // Remove excessive closing brackets
-      m_FLAGS_SET_OFF(s_me[i].criteriaOpFlags,o_FLAGS3(CRITERIA_OP_FLAG__CLOSE1,
-        CRITERIA_OP_FLAG__CLOSE2, CRITERIA_OP_FLAG__CLOSE3)) 
-      switch (depth) {
-      case 0: 
-      break; case 1: m_FLAGS_SET_ON(s_me[i].criteriaOpFlags,CRITERIA_OP_FLAG__CLOSE1)
-      break; case 2: m_FLAGS_SET_ON(s_me[i].criteriaOpFlags,CRITERIA_OP_FLAG__CLOSE2)
-      break; default: m_FLAGS_SET_ON(s_me[i].criteriaOpFlags,CRITERIA_OP_FLAG__CLOSE3) } // switch
-    } // if
-    m_ASSERT((depth -= om_CriteriaOpFlagsCloseBracketCount(s_me[i].criteriaOpFlags)) >= 0) 
-    if (i == meCount - 1) {
-      if (depth - om_CriteriaOpFlagsCloseBracketCount(s_me[i].criteriaOpFlags) > 0) {
-        // Complete missing last closing brackets
-        m_FLAGS_SET_OFF(s_me[i].criteriaOpFlags,o_FLAGS3(CRITERIA_OP_FLAG__CLOSE1,
-          CRITERIA_OP_FLAG__CLOSE2,CRITERIA_OP_FLAG__CLOSE3))
-        switch (depth) {
-        case 0:
-        break; case 1: m_FLAGS_SET_ON(s_me[i].criteriaOpFlags,CRITERIA_OP_FLAG__CLOSE1)
-        break; case 2: m_FLAGS_SET_ON(s_me[i].criteriaOpFlags,CRITERIA_OP_FLAG__CLOSE2)
-        break; default: m_FLAGS_SET_ON(s_me[i].criteriaOpFlags,CRITERIA_OP_FLAG__CLOSE3) } // switch
-      } // if  
-      m_ASSERT((depth -= om_CriteriaOpFlagsCloseBracketCount(s_me[i].criteriaOpFlags)) == 0) 
-    } // if
-    if (s_me[i].criteriaOpFlags != initialCriteriaOpFlags) completed = COMPLETED__BUT;
-  } // for
-
-  m_DIGGY_RETURN(completed)
-} // GRequestCriteriaRectifyOpFlags
-
-// Add criterion. When last criterion, the function ensures the flags are set properly:
-// - first criterion:
-//   + no flag set if unique criterion
-//   + AND (<other criteria>) otherwise
-// - other criteria:
-//   + AND op. always wrapped by brackets to ensure precedence over OR op.
-//   + last criterion terninated properly with closing brackets
-//
-// Passed:
-// - s_me: before (potential) rectification...
-// - meCountMax: MAX number of criteria (>= 1)
-// - *a_meCount: current number of criteria (>= 1)
-// - criterion:
-// - b_lastCriterion:
-//
-// Changed:
-// - *s_me: possibly rectifed
-// - *a_meCount: updated number of criteria (>= 1)
-//
-// Ret:
-// - COMPLETED__OK:
-// - COMPLETED__BUT: (only possible when last criterion) rectification was necessary
-static inline int m_GRequestCriteriaAdd(struct G_REQUEST_CRITERION *s_me, int meCountMax,
-  int *a_meCount, struct G_REQUEST_CRITERION criterion, char b_lastCriterion) { m_DIGGY_BOLLARD()
-
-  m_ARRAY_ADD_ITEM(s_me, meCountMax, *a_meCount, criterion)
-
-  int completed = COMPLETED__OK; // a priori
-  if (b_lastCriterion) m_TRACK_IF((completed = g_GRequestCriteriaRectifyOpFlags(s_me, *a_meCount))
-    < 0)
-  m_DIGGY_RETURN(completed)
-} // m_GRequestCriteriaAdd
 
 // Public function; see .h
 int IndexSequenceAddCriterion(char *me, int criterionCountMax, int n_gKeySize, int gKeyCountMax,
@@ -341,17 +340,21 @@ m_DIGGY_VAR_GEN(status,c)
 } // m_GcEvaluatorIterate
 
 
+// G-indexes "extensions"
+// ----------------------
+  
+
 // Public function; see .h
-int l_GIndexesSequenceReset(G_INDEXES_HANDLE handle,char *indexSequenceBuffer, char b_descending) {
+int l_GIndexesSequenceReset(G_INDEXES_HANDLE handle,char *indexSequence, char b_descending) {
   m_DIGGY_BOLLARD()
   const struct G_REQUEST_CRITERION *ap_1stGRequestCriterion = o_IndexSequenceGetGRequestCriteria(
-    indexSequenceBuffer);
+    indexSequence);
   m_ASSERT(ap_1stGRequestCriterion->indexLabel < o_GIndexesGetIndexCount(handle)) 
 m_DIGGY_VAR_INDEX_SEEK_FLAGS(ap_1stGRequestCriterion->indexSeekFlags)
 m_DIGGY_VAR_P(ap_1stGRequestCriterion->cfr_gKeys)
 
   struct INDEX_SEQUENCE_HEADER *a_indexSequenceHeader =
-    (struct INDEX_SEQUENCE_HEADER*)indexSequenceBuffer;
+    (struct INDEX_SEQUENCE_HEADER*)indexSequence;
   a_indexSequenceHeader->indexEntryBlockCount2 = 0; // Empty ("disabled") selection a priori
   int itemCount = o_GIndexesGetItemCount(handle);
   if (itemCount > 0) { 
@@ -441,43 +444,52 @@ m_DIGGY_VAR_P(ap_1stGRequestCriterion->cfr_gKeys)
 // - RETURNED: Ok
 // - -1: anomaly is raised
 static inline int ml_GIndexesSequenceNextInternal(G_INDEXES_HANDLE handle,
-  struct INDEX_SEQUENCE_HEADER *a_indexSequenceHeader,  int indexLabel, char b_descending, int *an_entry) {
-  m_DIGGY_BOLLARD_S()
+  struct INDEX_SEQUENCE_HEADER *a_indexSequenceHeader,  int indexLabel, char b_descending,
+  int *an_entry) { m_DIGGY_BOLLARD_S()
   *an_entry = -1; // "disabled" / "No more" a priori
   if (a_indexSequenceHeader->indexEntryBlockCount2 > 0) { // "enabled"
     if (b_descending) {
-      if (a_indexSequenceHeader->ci_indexEntryCursor >= a_indexSequenceHeader->indexEntryBlocks2[0].first) { 
+      if (a_indexSequenceHeader->ci_indexEntryCursor >=
+        a_indexSequenceHeader->indexEntryBlocks2[0].first) { 
         // NOT YET "no more"...
         if (a_indexSequenceHeader->ci_indexEntryCursor > a_indexSequenceHeader->cv_lastIndexEntry) {
           // "soft reset"
-          a_indexSequenceHeader->ci_indexEntryCursor = (a_indexSequenceHeader->cv_indexEntryBlockPtr =
-            a_indexSequenceHeader->indexEntryBlocks2 + a_indexSequenceHeader->indexEntryBlockCount2 - 1)->last;
+          a_indexSequenceHeader->ci_indexEntryCursor = (
+            a_indexSequenceHeader->cv_indexEntryBlockPtr = a_indexSequenceHeader->indexEntryBlocks2
+            + a_indexSequenceHeader->indexEntryBlockCount2 - 1)->last;
         } else if (--(a_indexSequenceHeader->ci_indexEntryCursor) <
-          a_indexSequenceHeader->cv_indexEntryBlockPtr->first && a_indexSequenceHeader->cv_indexEntryBlockPtr >
-          a_indexSequenceHeader->indexEntryBlocks2) {
+          a_indexSequenceHeader->cv_indexEntryBlockPtr->first &&
+          a_indexSequenceHeader->cv_indexEntryBlockPtr > a_indexSequenceHeader->indexEntryBlocks2) {
           // Pass to next block:
-          a_indexSequenceHeader->ci_indexEntryCursor = (--(a_indexSequenceHeader->cv_indexEntryBlockPtr))->last;
+          a_indexSequenceHeader->ci_indexEntryCursor = (--(
+            a_indexSequenceHeader->cv_indexEntryBlockPtr))->last;
         } // if
-        if (a_indexSequenceHeader->ci_indexEntryCursor >= a_indexSequenceHeader->indexEntryBlocks2[0].first) 
+        if (a_indexSequenceHeader->ci_indexEntryCursor >=
+          a_indexSequenceHeader->indexEntryBlocks2[0].first)
           // STILL NOT YET "no more"
-          *an_entry = o_GIndexesGetItemEntry(handle,indexLabel,a_indexSequenceHeader->ci_indexEntryCursor);
+          *an_entry = o_GIndexesGetItemEntry(handle,indexLabel,
+            a_indexSequenceHeader->ci_indexEntryCursor);
       } // if
     } else { // Ascending...
-      if (a_indexSequenceHeader->ci_indexEntryCursor <= a_indexSequenceHeader->cv_lastIndexEntry) { 
+      if (a_indexSequenceHeader->ci_indexEntryCursor <= a_indexSequenceHeader->cv_lastIndexEntry) {
         // NOT YET "no more"...
-        if (a_indexSequenceHeader->ci_indexEntryCursor < a_indexSequenceHeader->indexEntryBlocks2[0].first) {
+        if (a_indexSequenceHeader->ci_indexEntryCursor <
+          a_indexSequenceHeader->indexEntryBlocks2[0].first) {
           // "soft reset"
-          a_indexSequenceHeader->ci_indexEntryCursor = (a_indexSequenceHeader->cv_indexEntryBlockPtr =
-            a_indexSequenceHeader->indexEntryBlocks2)->first;
+          a_indexSequenceHeader->ci_indexEntryCursor = (a_indexSequenceHeader->cv_indexEntryBlockPtr
+            = a_indexSequenceHeader->indexEntryBlocks2)->first;
         } else if (++(a_indexSequenceHeader->ci_indexEntryCursor) >
-          a_indexSequenceHeader->cv_indexEntryBlockPtr->last && a_indexSequenceHeader->cv_indexEntryBlockPtr <
-          a_indexSequenceHeader->indexEntryBlocks2 + a_indexSequenceHeader->indexEntryBlockCount2 - 1) {
+          a_indexSequenceHeader->cv_indexEntryBlockPtr->last &&
+          a_indexSequenceHeader->cv_indexEntryBlockPtr < a_indexSequenceHeader->indexEntryBlocks2 +
+          a_indexSequenceHeader->indexEntryBlockCount2 - 1) {
           // Pass to next block:
-          a_indexSequenceHeader->ci_indexEntryCursor = (++(a_indexSequenceHeader->cv_indexEntryBlockPtr))->first;
+          a_indexSequenceHeader->ci_indexEntryCursor = (++(
+            a_indexSequenceHeader->cv_indexEntryBlockPtr))->first;
         } // if
-        if (a_indexSequenceHeader->ci_indexEntryCursor <= a_indexSequenceHeader->cv_lastIndexEntry) 
+        if (a_indexSequenceHeader->ci_indexEntryCursor <= a_indexSequenceHeader->cv_lastIndexEntry)
           // STILL NOT YET "no more"
-          *an_entry = o_GIndexesGetItemEntry(handle,indexLabel,a_indexSequenceHeader->ci_indexEntryCursor);
+          *an_entry = o_GIndexesGetItemEntry(handle,indexLabel,
+            a_indexSequenceHeader->ci_indexEntryCursor);
       } // if
     } // if
   } // if
@@ -532,18 +544,18 @@ static int ml_GIndexesSeekEntryEquate(G_INDEXES_HANDLE handle, int indexLabel, i
 } // ml_GIndexesSeekEntryEquate
 
 // Public function; see .h
-int l_GIndexesSequenceNext(G_INDEXES_HANDLE handle,char *indexSequenceBuffer, char b_descending,
+int l_GIndexesSequenceNext(G_INDEXES_HANDLE handle,char *indexSequence, char b_descending,
   int *an_entry) { m_DIGGY_BOLLARD_S()
   const struct G_REQUEST_CRITERION *sp_gRequestCriteria = o_IndexSequenceGetGRequestCriteria(
-    indexSequenceBuffer);
+    indexSequence);
   m_ASSERT(sp_gRequestCriteria[0].indexLabel < o_GIndexesGetIndexCount(handle)) 
   struct GC_EVALUATOR gcEvaluator = { UNDEFINED } ;
   m_C_STACK_INIT(gcEvaluator,5)
 
   char status = (char)UNDEFINED;
   do {
-   struct INDEX_SEQUENCE_HEADER* indexSequencePtr = (struct INDEX_SEQUENCE_HEADER*) indexSequenceBuffer; 
-    m_TRACK_IF(ml_GIndexesSequenceNextInternal(handle,(struct INDEX_SEQUENCE_HEADER*)indexSequenceBuffer,
+   struct INDEX_SEQUENCE_HEADER* indexSequencePtr = (struct INDEX_SEQUENCE_HEADER*) indexSequence; 
+    m_TRACK_IF(ml_GIndexesSequenceNextInternal(handle,(struct INDEX_SEQUENCE_HEADER*)indexSequence,
       sp_gRequestCriteria[0].indexLabel, b_descending, an_entry) != RETURNED) 
     if (*an_entry >= 0) {
       const struct G_REQUEST_CRITERION* p_gRequestCriterionPtr = sp_gRequestCriteria;
@@ -579,12 +591,12 @@ m_DIGGY_VAR_GEN(status,c)
 
 
 // Public function; see .h
-int l_GIndexesSequenceCurrent(G_INDEXES_HANDLE handle, const char *p_indexSequenceBuffer,
+int l_GIndexesSequenceCurrent(G_INDEXES_HANDLE handle, const char *p_indexSequence,
   int *an_entry) { m_DIGGY_BOLLARD()
   const struct G_REQUEST_CRITERION *sp_gRequestCriteria = o_IndexSequenceGetGRequestCriteria(
-    p_indexSequenceBuffer);
+    p_indexSequence);
   const struct INDEX_SEQUENCE_HEADER* ap_indexSequenceHeader =
-    (struct INDEX_SEQUENCE_HEADER*)p_indexSequenceBuffer;
+    (struct INDEX_SEQUENCE_HEADER*)p_indexSequence;
   m_ASSERT(sp_gRequestCriteria[0].indexLabel < o_GIndexesGetIndexCount(handle)) 
   
   if (ap_indexSequenceHeader->indexEntryBlockCount2 > 0 &&

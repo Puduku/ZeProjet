@@ -22,25 +22,6 @@
 #include "c-ansi/testy-diggy.h"
 
 
-// Index sequence:
-// ---------------
-
-// Set new index sequence ("disabled" state - disambiguation purpose...)
-// 
-// Passed:
-// - meBuffer:
-//
-// Changed:
-// - *meBuffer:
-// 
-// Ret:
-// - RETURNED: Ok
-int o_IndexSequenceNew(char *meBuffer) ;
-
-// 
-// Ret: index sequence buffer size
-int o_IndexSequenceSize(int criterionCountMax, int n_gKeySize, int gKeyCountMax);   
-
 
 // G-Request criteria:
 // ------------------
@@ -130,8 +111,24 @@ static inline struct G_REQUEST_CRITERION om_GRequestCriterion(int indexLabel,
 } // om_GRequestCriterion
 
 
-//int GRequestCriteriaAdd(struct G_REQUEST_CRITERION *s_me, int meCountMax, int *a_meCount,
-//  struct G_REQUEST_CRITERION criterion, char b_lastCriterion) ;
+// Index sequence:
+// ---------------
+
+// Init new index sequence ("disabled" state - disambiguation purpose...)
+// 
+// Passed:
+// - z_me:
+//
+// Changed:
+// - *z_me:
+// 
+// Ret:
+// - RETURNED: Ok
+int o_IndexSequenceInit(char *z_me) ;
+
+// 
+// Ret: index sequence buffer size
+int o_IndexSequenceSize(int criterionCountMax, int n_gKeySize, int gKeyCountMax);   
 
 
 // Add criterion to index sequence. When last criterion, the function ensures the flags are set
@@ -158,6 +155,8 @@ static inline struct G_REQUEST_CRITERION om_GRequestCriterion(int indexLabel,
 int IndexSequenceAddCriterion(char *me, int criterionCountMax, int n_gKeySize, int gKeyCountMax,
   struct G_REQUEST_CRITERION criterion, char b_lastCriterion) ;
 
+// G-indexes "extensions"
+// ----------------------
 
 #define b_ASCENDING b_FALSE0
 #define b_DESCENDING b_TRUE
@@ -166,27 +165,27 @@ int IndexSequenceAddCriterion(char *me, int criterionCountMax, int n_gKeySize, i
 //
 // Passed:
 // - handle: 
-// - indexSequenceBuffer: sequence with "rectified" criteria  
+// - indexSequence: sequence with "rectified" criteria  
 // - b_descending: indicating "direction" of "soft reset" 
 //
 // Changed:
-// - *indexSequenceBuffer: sequence is (re-)set ; call l_GIndexesSequenceNext() to
+// - *indexSequence: sequence is (re-)set ; call l_GIndexesSequenceNext() to
 //   (re-)play the sequence. 
 //
 // Ret:
 // - RETURNED: Ok
 // - -1: anomaly is raised
-int l_GIndexesSequenceReset(G_INDEXES_HANDLE handle, char *indexSequenceBuffer, char b_descending);
+int l_GIndexesSequenceReset(G_INDEXES_HANDLE handle, char *indexSequence, char b_descending);
 
 // Update index iterator sequence: NEXT.
 //
 // Passed:
 // - handle: 
-// - indexSequenceBuffer: sequence with "rectified" criteria; iterator sequence "current" 
+// - indexSequence: sequence with "rectified" criteria; iterator sequence "current" 
 // - b_descending:
 //
 // Changed:
-// - indexSequenceBuffer : iterator sequence "next"
+// - indexSequence : iterator sequence "next"
 // - *an_entry: item entry to retrieve : 
 //   + -1 special value : not found, that is "disabled" or "no more"
 //   + >= 0: corresponding entry
@@ -194,7 +193,7 @@ int l_GIndexesSequenceReset(G_INDEXES_HANDLE handle, char *indexSequenceBuffer, 
 // Ret:
 // - RETURNED: Ok
 // - -1: anomaly is raised
-int l_GIndexesSequenceNext(G_INDEXES_HANDLE handle, char *indexSequenceBuffer, char b_descending,
+int l_GIndexesSequenceNext(G_INDEXES_HANDLE handle, char *indexSequence, char b_descending,
   int *an_entry);
 
 
@@ -202,7 +201,7 @@ int l_GIndexesSequenceNext(G_INDEXES_HANDLE handle, char *indexSequenceBuffer, c
 //
 // Passed:
 // - handle:
-// - p_indexSequenceBuffer: sequence with "rectified" criteria; iterator sequence "current" 
+// - p_indexSequence: sequence with "rectified" criteria; iterator sequence "current" 
 //
 // Changed:
 // - *an_entry: 
@@ -212,9 +211,8 @@ int l_GIndexesSequenceNext(G_INDEXES_HANDLE handle, char *indexSequenceBuffer, c
 // Ret:
 // - RETURNED: Ok
 // - -1: anomaly is raised
-int l_GIndexesSequenceCurrent(G_INDEXES_HANDLE handle,const char *p_indexSequenceBuffer,
+int l_GIndexesSequenceCurrent(G_INDEXES_HANDLE handle,const char *p_indexSequence,
   int *an_entry);
-
 
 
 #endif // __C_ANSI_G_SEQUENCE_H_INCLUDED__ == 0
