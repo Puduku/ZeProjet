@@ -43,11 +43,20 @@
 // ------------------- 
 
 // Use that int type to transport safely common integers via "void *"
-// TODO: platform dependent ??
-// TODO: redondant avec intptr_t  
+// TODO: platform dependent - may not work at all out of POSIX-like platforms 
+// TODO: redondant avec (u)intptr_t ? same issue: (u)intptr_t is NOT conceived to transport safely
+// integer with (void*) pointers (is just conceived to convert pointers into integers) 
 typedef long GENERIC_INTEGER ;
 
 m_CT_ASSERT(sizeof(GENERIC_INTEGER)==sizeof(void *))
+
+// The simple, safe, ansi-c compatible, solution for handling generic arguments:
+union GENERIC {
+  void *c_pointer;
+  GENERIC_INTEGER c_integer;
+  double c_real;
+} ;
+
 
 
 // 3. Safe casts
