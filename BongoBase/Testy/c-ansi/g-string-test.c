@@ -119,19 +119,19 @@ static int GStringsTest (const char *p_vers3) {
   m_ASSERT(strcmp(gStringStuff->nhi_string,p_vers3) == 0)
 
   m_TRACK_IF(GStringsIndexFetch(h_gStrings, (char*)NULL,
-    INDEX_FETCH_FLAGS__READ_NEXT, &gStringStuff, NULL) != RESULT__FOUND)
+    INDEX_FETCH_FLAGS__NEXT_READ_ONLY, &gStringStuff, NULL) != RESULT__FOUND)
   m_ASSERT(strcmp(gStringStuff->nhi_string,VERS1) == 0)
   
   m_TRACK_IF(GStringsIndexFetch(h_gStrings, (char*)NULL,
-    INDEX_FETCH_FLAGS__READ_NEXT, &gStringStuff, NULL) != RESULT__FOUND)
+    INDEX_FETCH_FLAGS__NEXT_READ_ONLY, &gStringStuff, NULL) != RESULT__FOUND)
   m_ASSERT(strcmp(gStringStuff->nhi_string,VERS2) == 0)
 
   m_TRACK_IF(GStringsIndexFetch(h_gStrings, (char*)NULL,
-    INDEX_FETCH_FLAGS__READ_NEXT, &gStringStuff, NULL) != RESULT__FOUND)
+    INDEX_FETCH_FLAGS__NEXT_READ_ONLY, &gStringStuff, NULL) != RESULT__FOUND)
   m_ASSERT(strcmp(gStringStuff->nhi_string,LOWER_FOOTER) == 0)
 
   m_TRACK_IF(GStringsIndexFetch(h_gStrings, (char*)NULL,
-    INDEX_FETCH_FLAGS__READ_NEXT, &gStringStuff, NULL) != RESULT__NOT_FOUND)
+    INDEX_FETCH_FLAGS__NEXT_READ_ONLY, &gStringStuff, NULL) != RESULT__NOT_FOUND)
 
   m_TRACK_IF(m_GStringsIndexSingleFetch(h_gStrings, (char*)NULL,
     CASE__INDEX_LABEL, INDEX_SEEK_FLAGS__ANY, (const struct GS_KEY*)UNDEFINED,
@@ -139,11 +139,11 @@ static int GStringsTest (const char *p_vers3) {
   m_ASSERT(strcmp(gStringStuff->nhi_string,LOWER_FOOTER) == 0)
 
   m_TRACK_IF(GStringsIndexFetch(h_gStrings, (char*)NULL,
-    INDEX_FETCH_FLAGS__READ_NEXT, &gStringStuff, NULL) != RESULT__FOUND)
+    INDEX_FETCH_FLAGS__NEXT_READ_ONLY, &gStringStuff, NULL) != RESULT__FOUND)
   m_ASSERT(strcmp(gStringStuff->nhi_string,p_vers3) == 0)
 
   m_TRACK_IF(GStringsIndexFetch(h_gStrings, (char*)NULL,
-    INDEX_FETCH_FLAGS__READ_NEXT, &gStringStuff, NULL) != RESULT__FOUND)
+    INDEX_FETCH_FLAGS__NEXT_READ_ONLY, &gStringStuff, NULL) != RESULT__FOUND)
   m_ASSERT(strcmp(gStringStuff->nhi_string,VERS1) == 0)
 
   m_TRACK_IF(GStringsDestroyInstance(h_gStrings) != RETURNED)

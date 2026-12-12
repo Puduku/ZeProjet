@@ -282,18 +282,18 @@ int GreenCollectionPullOut(GREEN_COLLECTION_HANDLE handle,  char **at_greenArray
 // Passed:
 // - handle: <green item>s collection handle 
 // - gKeyCount: >= 1; 1:plain index; >=2:compound index  #SKIP
-// - na_indexFetchBufferSize: NULL if not used
+// - na_indexSequenceBufferSize: NULL if not used
 //   when not NULL: ask for (technical) index fetch buffer size; this is the last index added to 
 //   the collection; it is then no more possible to add an index... 
 //
 // Changed:
-// - *na_indexFetchBufferSize: (when significant) >0
+// - *na_indexSequenceBufferSize: (when significant) >0
 //
 // Returned: 
 // - >= 0 : index label (0 for 1st index added, etc.)
 // - -1: unexpected problem ; anomaly is raised
 int GreenCollectionAddIndex(GREEN_COLLECTION_HANDLE handle, int gKeyCount,
-  int *na_indexFetchBufferSize) ;
+  int *na_indexSequenceBufferSize) ;
 
 
 #endif // __C_ANSI_GREEN_H_INCLUDED__ == 0
@@ -336,7 +336,7 @@ m_DEFINE_ENUM_ALIAS_END()
 //
 // Passed:
 // - handle:
-// - nf_indexFetch5AutomaticBuffer:
+// - nf_indexSequenceAutomaticBuffer:
 //   This buffer is mandatory when then collection is "frozen" (See GreenCollectionFreeze()) 
 //   NULL special address: use internal structure => NOT "thread safe" / "re-entrant"
 //   non NULL: buffer on stack => allows (thread) re-entrancy ; that buffer will be used by 
@@ -355,20 +355,20 @@ m_DEFINE_ENUM_ALIAS_END()
 //  (etc.)
 // 
 // Changed:
-// - nf_indexFetch5AutomaticBuffer : (if used) initialized 
+// - nf_indexSequenceAutomaticBuffer : (if used) initialized 
 //
 // Ret: 
 // - COMPLETED__OK: Ok
 // - COMPLETED__BUT: request rectified (missing closing brackets, etc.)
 // - -1: unexpected problem ; anomaly is raised
 int GreenCollectionIndexRequest(GREEN_COLLECTION_HANDLE cp_handle,
-  char* nf_indexFetch5AutomaticBuffer, int criterionCount, int indexLabel1,
+  char* nf_indexSequenceAutomaticBuffer, int criterionCount, int indexLabel1,
   unsigned int indexSeekFlags1, void *cfr_gKeys1, ...);
 
 
 // #SEE GreenCollectionIndexRequest <greenItem> <keys>
 int GreenCollectionIndexRequestV(GREEN_COLLECTION_HANDLE cp_handle,
-  char* nf_indexFetch5AutomaticBuffer, int criterionCount, int indexLabel1,
+  char* nf_indexSequenceAutomaticBuffer, int criterionCount, int indexLabel1,
   unsigned int indexSeekFlags1, void *cfr_gKeys1, va_list extraCriteria);
 
 
@@ -377,7 +377,7 @@ int GreenCollectionIndexRequestV(GREEN_COLLECTION_HANDLE cp_handle,
 // - RETURNED: Ok,
 // - -1: unexpected problem ; anomaly is raised
 int GreenCollectionIndexRequestRNew(GREEN_COLLECTION_HANDLE cp_handle,
-  char* nf_indexFetch5AutomaticBuffer);
+  char* nf_indexSequenceAutomaticBuffer);
 
 // Ret:
 // - COMPLETED__OK: Ok
@@ -385,19 +385,18 @@ int GreenCollectionIndexRequestRNew(GREEN_COLLECTION_HANDLE cp_handle,
 //   rectification(s)...
 // - -1: unexpected problem ; anomaly is raised
 int GreenCollectionIndexRequestRAddCriterion(GREEN_COLLECTION_HANDLE cp_handle,
-  char* nf_indexFetch5AutomaticBuffer, struct G_REQUEST_CRITERION criterion, char b_lastCriterion);
+  char* nf_indexSequenceAutomaticBuffer, struct G_REQUEST_CRITERION criterion, char b_lastCriterion);
 
      
 enum {
-  INDEX_FETCH_FLAG__NEXT       = 0x01, 
-  INDEX_FETCH_FLAG__RESET      = 0x02, 
-  // INDEX_FETCH_FLAG [__CHANGE, __REMOVE and __READ] are mutually exclusive: 
-  INDEX_FETCH_FLAG__CHANGE     = 0x04, // must be combined with INDEX_FETCH_FLAG__RESET
-  INDEX_FETCH_FLAG__REMOVE     = 0x08, // must be combined with INDEX_FETCH_FLAG__RESET
-  INDEX_FETCH_FLAG__SMART      = 0x10, // must be combined with INDEX_FETCH_FLAG [__RESET,
-    // __NEXT and __CHANGE]
-  INDEX_FETCH_FLAG__READ       = 0x20, // must be combined with INDEX_FETCH_FLAG__RESET
-  INDEX_FETCH_FLAG__DESCENDING = 0x40, // must be combined with INDEX_FETCH_FLAG__RESET
+  INDEX_FETCH_FLAG__RESET      = 0x01, 
+  INDEX_FETCH_FLAG__NEXT       = 0x02, 
+  // INDEX_FETCH_FLAG [__REMOVE and __READ] are mutually exclusive: 
+  INDEX_FETCH_FLAG__REMOVE     = 0x04, // must be combined with INDEX_FETCH_FLAG__NEXT
+  INDEX_FETCH_FLAG__READ_ONLY  = 0x08, // must be combined with INDEX_FETCH_FLAG__NEXT
+  INDEX_FETCH_FLAG__SMART      = 0x10, // must be combined with INDEX_FETCH_FLAG [__RESET and
+    // __NEXT]
+  INDEX_FETCH_FLAG__DESCENDING = 0x20, // must be combined with INDEX_FETCH_FLAG [__RESET or __NEXT]
 } ;
 
 #endif // __C_ANSI_GREEN_H_INCLUDED__ == 0
@@ -408,38 +407,47 @@ enum {
 
 // #REF enum-INDEX_FETCH
 m_DEFINE_ENUM_ALIAS_BEGIN(m_IndexFetchFlagsImage)
-  // - "Compatible" modes:
-  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__FETCH                ,INDEX_FETCH_FLAG__RESET |
-    INDEX_FETCH_FLAG__CHANGE | INDEX_FETCH_FLAG__NEXT | INDEX_FETCH_FLAG__SMART) // If not found, do
-    // "smart fetch" (*) (**)
-  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__SEEK_ONLY          ,INDEX_FETCH_FLAG__RESET |
-    INDEX_FETCH_FLAG__CHANGE | INDEX_FETCH_FLAG__NEXT) // No item added if doesn't exist (*)
-  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__REMOVE               ,INDEX_FETCH_FLAG__RESET |
-    INDEX_FETCH_FLAG__REMOVE | INDEX_FETCH_FLAG__NEXT) // Remove from indexes (if exists) (*) (**)
-  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__READ_ONLY            ,INDEX_FETCH_FLAG__RESET |
-    INDEX_FETCH_FLAG__READ | INDEX_FETCH_FLAG__NEXT) // No item added if doesn't exist ; this mode
-    // actually disables indexes' synchronization and starts "read only" sequence" 
-  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__READ_ONLY_DESCENDING ,INDEX_FETCH_FLAGS__READ_ONLY |
-    INDEX_FETCH_FLAG__DESCENDING) //
-  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__READ_NEXT            ,INDEX_FETCH_FLAG__NEXT) // read next
-    // item of sequence
-  // (*) : breaks select sequence if any
+  // (*) : triggers index refresh; breaks previous "read only" sequence if any
   // (**) : NOT ALLOWED if the collection is "frozen"
+  // - "(almost) compatible" modes:
+  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__FETCH,            // If not found, do "smart fetch" (*) (**)
+    INDEX_FETCH_FLAG__RESET | INDEX_FETCH_FLAG__NEXT | INDEX_FETCH_FLAG__SMART) 
+  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__FETCH_DESCENDING, // id., descending 
+    INDEX_FETCH_FLAGS__FETCH | INDEX_FETCH_FLAG__DESCENDING) 
+  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__SEEK_ONLY,        // No item added, if doesn't exist (*)
+    INDEX_FETCH_FLAG__RESET | INDEX_FETCH_FLAG__NEXT) 
+  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__SEEK_ONLY_DESCENDING, // id., DESCENDING
+    INDEX_FETCH_FLAGS__SEEK_ONLY | INDEX_FETCH_FLAG__DESCENDING) 
+  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__REMOVE,           // Remove from indexes (if exists) (*) (**)
+    INDEX_FETCH_FLAG__RESET | INDEX_FETCH_FLAG__NEXT | INDEX_FETCH_FLAG__REMOVE) 
+  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__REMOVE_DESCENDING, // id., DESCENDING
+    INDEX_FETCH_FLAGS__REMOVE | INDEX_FETCH_FLAG__DESCENDING) 
+  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__READ_ONLY,        // No item added if doesn't exist (*) 
+    INDEX_FETCH_FLAG__RESET | INDEX_FETCH_FLAG__NEXT | INDEX_FETCH_FLAG__READ_ONLY) 
+  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__READ_ONLY_DESCENDING, // id., DESCENDING
+    INDEX_FETCH_FLAGS__READ_ONLY | INDEX_FETCH_FLAG__DESCENDING) 
   // - "Extended" modes:
-  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__CURRENT                ,ALL_FLAGS_OFF0)
-  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__NEXT                   ,INDEX_FETCH_FLAG__NEXT) 
-    // Prepare new fetch sequence ; NO item fetched (always RESULT__NOT_FOUND) :  
-  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__SELECT                 ,INDEX_FETCH_FLAG__RESET |
-    INDEX_FETCH_FLAG__CHANGE)
-  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__SELECT_READ            ,INDEX_FETCH_FLAG__RESET |
-    INDEX_FETCH_FLAG__READ)
-  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__RESET                  ,INDEX_FETCH_FLAG__RESET)
-  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__SELECT_DESCENDING      ,INDEX_FETCH_FLAG__RESET |
-    INDEX_FETCH_FLAG__CHANGE | INDEX_FETCH_FLAG__DESCENDING)
-  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__SELECT_READ_DESCENDING ,INDEX_FETCH_FLAG__RESET |
-    INDEX_FETCH_FLAG__READ | INDEX_FETCH_FLAG__DESCENDING)
-  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__RESET_DESCENDING       ,INDEX_FETCH_FLAG__RESET |
-    INDEX_FETCH_FLAG__DESCENDING)
+  // RESET: new sequence ; NO item fetched (always RESULT__NOT_FOUND) :
+  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__RESET,            // RESET: ASCENDING (*)
+    INDEX_FETCH_FLAG__RESET)
+  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__RESET_DESCENDING, // RESET: DESCENDING (*)
+    INDEX_FETCH_FLAGS__RESET | INDEX_FETCH_FLAG__DESCENDING)
+  // NEXT: fetch next item (RESULT__FOUND or RESULT__NOT_FOUND) 
+  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__NEXT,                     // NEXT: CHANGE,    ASCENDING  (**)
+    INDEX_FETCH_FLAG__NEXT)
+  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__NEXT_DESCENDING,          // NEXT: CHANGE,    DESCENDING (**)
+    INDEX_FETCH_FLAGS__NEXT | INDEX_FETCH_FLAG__DESCENDING)
+  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__NEXT_READ_ONLY,           // NEXT: READ_ONLY, ASCENDING
+    INDEX_FETCH_FLAG__NEXT | INDEX_FETCH_FLAG__READ_ONLY)
+  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__NEXT_READ_ONLY_DESCENDING,// NEXT: READ_ONLY, DESCENDING
+    INDEX_FETCH_FLAGS__NEXT_READ_ONLY | INDEX_FETCH_FLAG__DESCENDING)
+  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__NEXT_REMOVE,              // NEXT: REMOVE,    ASCENDING  (**)
+    INDEX_FETCH_FLAG__NEXT | INDEX_FETCH_FLAG__REMOVE)
+  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__NEXT_REMOVE_DESCENDING,   // NEXT: REMOVE,    DESCENDING (**)
+    INDEX_FETCH_FLAGS__NEXT_REMOVE | INDEX_FETCH_FLAG__DESCENDING)
+  // CURRENT: get current item (RESULT__FOUND or RESULT__NOT_FOUND) 
+  m_ENUM_ALIAS_VAL(INDEX_FETCH_FLAGS__CURRENT,
+    ALL_FLAGS_OFF0)
 m_DEFINE_ENUM_ALIAS_END()
 
 #if __C_ANSI_GREEN_H_INCLUDED__ == 0
@@ -450,7 +458,7 @@ m_DEFINE_ENUM_ALIAS_END()
 // Passed:
 // - cp_handle: collection handle - see GreenCollectionCreateInstance() ; "protected instance" if 
 //   the collection is frozen.
-// - nf_indexFetch5AutomaticBuffer:
+// - nf_indexSequenceAutomaticBuffer:
 //   This buffer is mandatory when the collection is "frozen" (See GreenCollectionFreeze()) 
 //   NULL special address: use internal structure => NOT "thread safe" / "re-entrant"
 //   non NULL: buffer on stack => allows (thread) re-entrancy ; that buffer must correspond to that 
@@ -483,7 +491,7 @@ m_DEFINE_ENUM_ALIAS_END()
 // - -1: unexpected problem ; anomaly is raised
 // TODO: FETCH new: mechanism to check that the inserted item matches with the search key 
 int GreenCollectionIndexFetch(GREEN_COLLECTION_HANDLE cp_handle, 
-  char* nf_indexFetch5AutomaticBuffer, unsigned int indexFetchFlags, char **acvntr_greenItemStuff,
+  char* nf_indexSequenceAutomaticBuffer, unsigned int indexFetchFlags, char **acvntr_greenItemStuff,
   int *nacvn_entry);
 // TODO : prevoir mechanisme optionel qui verifie qu'une fois insere, le NOUVEL item
 //        est bien vu par l'index...

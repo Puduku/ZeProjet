@@ -71,148 +71,6 @@ static int o_EntriesStackVerifyCount (const struct ENTRIES_STACK *ap_me) {
   m_DIGGY_RETURN(ap_me->count)  
 } // o_EntriesStackVerifyCount 
 
-// INDEX_FETCH_HEADER: 
-// -------------------
-
-enum {
-  FETCH_4__CHANGE,
-  FETCH_4__READ,
-  FETCH_4__REMOVE
-} ;
-
-struct INDEX_FETCH_HEADER {
-  char b_descending;
-  int fetch4; 
-} ;
- 
-// Ret: new index fetch header (0 criteria - disabled)
-static inline struct INDEX_FETCH_HEADER om_IndexFetchHeader(void) {
-  struct INDEX_FETCH_HEADER me = { .fetch4 = FETCH_4__CHANGE,
-    .b_descending = b_ASCENDING };
-  return me;
-} // om_IndexFetchHeader
-
-// INDEX_FETCH: 
-// ------------
-
-// Passed:
-// - *p_me: index fetch dynamic buffer:
-static struct INDEX_FETCH_HEADER* o_IndexFetchGetHeaderPtr(const char *p_me) {
-  return (struct INDEX_FETCH_HEADER*) p_me;
-} // o_IndexFetchGetHeaderPtr
-
-// Passed:
-// - *p_me: index fetch dynamic buffer:
-static char* o_IndexFetchGetIndexSequence(const char *p_me) {
-  return (char *)p_me + sizeof(struct INDEX_FETCH_HEADER);
-} // o_IndexFetchGetIndexSequence
-
-// Passed:
-// - me:
-//
-// Changed:
-// - *me:
-static inline int mo_IndexFetchInit(char* z_me) {
-  m_DIGGY_BOLLARD_S()
-  *o_IndexFetchGetHeaderPtr(z_me) = om_IndexFetchHeader();
-  o_IndexSequenceInit(o_IndexFetchGetIndexSequence(z_me));
-  m_DIGGY_RETURN(RETURNED)
-} // mo_IndexFetchInit
-
-// Passed:
-// - criterionCountMax:
-// - n_gKeySize:
-// - gKeyCountMax:
-// 
-// Ret: index fetch buffer size
-static int o_IndexFetchSize(int criterionCountMax, int n_gKeySize, int gKeyCountMax) {
-  m_DIGGY_BOLLARD_S()
-  m_DIGGY_RETURN(sizeof(struct INDEX_FETCH_HEADER) + o_IndexSequenceSize(criterionCountMax,
-    n_gKeySize,gKeyCountMax))
-} // o_IndexFetchSize
-
-// Passed:
-// - me:
-// - criterionCountMax:
-// - criterion:
-// - n_gKeySize:
-// - gKeyCountMax:
-// - b_lastCriterion:
-// 
-// Changed:
-// - *me:
-//
-// Ret:
-// - COMPLETED__OK:
-// - COMPLETED__BUT: criteria needed rectification
-// - -1: anomaly is raised
-static inline int m_IndexFetchAddCriterion(char *me, int criterionCountMax, int n_gKeySize,
-  int gKeyCountMax, struct G_REQUEST_CRITERION criterion, char b_lastCriterion) {
-  m_DIGGY_BOLLARD_S()
- 
-  int completed = IndexSequenceAddCriterion(o_IndexFetchGetIndexSequence(me), criterionCountMax,
-    n_gKeySize, gKeyCountMax, criterion, b_lastCriterion) ;
-  m_TRACK_IF(completed < 0)
-
-  m_DIGGY_RETURN(completed)
-} // m_IndexFetchAddCriterion
-
-// G-indexes "extensions"
-// ----------------------
-
-// Passed:
-// - handle:
-// - indexFetch: 
-// - b_descending:
-// - fetch4:
-// 
-// Ret:
-// - RETURNED
-static inline int ml_GIndexesFetchReset(G_INDEXES_HANDLE handle, char *indexFetch,
-  char b_descending, int fetch4) { m_DIGGY_BOLLARD_S()
-  struct INDEX_FETCH_HEADER *headerPtr = o_IndexFetchGetHeaderPtr(indexFetch); 
-
-  headerPtr->b_descending = b_descending;
-  headerPtr->fetch4 = fetch4;
-  m_TRACK_IF(l_GIndexesSequenceReset(handle,o_IndexFetchGetIndexSequence(indexFetch),
-    headerPtr->b_descending) != RETURNED)
-  m_DIGGY_RETURN(RETURNED)
-} // ml_GIndexesFetchReset
-
-// Passed:
-// - handle:
-// - indexFetch: 
-//
-// Changed:
-// - *an_entry:
-// 
-// Ret:
-// - RETURNED
-static inline int ml_GIndexesFetchNext(G_INDEXES_HANDLE handle, char* indexFetch, int *an_entry) {
-  m_DIGGY_BOLLARD_S()
-  struct INDEX_FETCH_HEADER *headerPtr = o_IndexFetchGetHeaderPtr(indexFetch); 
-    m_TRACK_IF(l_GIndexesSequenceNext(handle,o_IndexFetchGetIndexSequence(indexFetch),
-      headerPtr->b_descending, an_entry) != RETURNED)
-  m_DIGGY_RETURN(RETURNED)
-} // ml_GIndexesFetchNext
-
-// Passed:
-// - handle:
-// - indexFetch: 
-//
-// Changed:
-// - *an_entry:
-// 
-// Ret:
-// - RETURNED
-static inline int ml_GIndexesFetchCurrent(G_INDEXES_HANDLE handle, char *indexFetch,
-  int *an_entry) {
-  m_DIGGY_BOLLARD_S()
-    m_TRACK_IF(l_GIndexesSequenceCurrent(handle,o_IndexFetchGetIndexSequence(indexFetch),
-      an_entry) != RETURNED)
-  m_DIGGY_RETURN(RETURNED)
-} // ml_GIndexesFetchCurrent
-
 // Status flags:
 // ------------
 
@@ -289,8 +147,8 @@ struct GREEN_COLLECTION {
   int i_itemCount; // number of items "logically" referenced
   int v_itemCountMax; // max number of items "logically" referenced
   G_INDEXES_HANDLE h_gIndexesHandle;
-  char *nh_indexFetchInternalBuffer;
-  int n_indexFetchSize;
+  char *nh_indexSequenceInternalBuffer;
+  int n_indexSequenceSize;
   struct ENTRIES_STACK h_gaps; 
   // "Monitored" entries "fetched 4 change" (in ALIEN / ALIVE state) : 
   struct ENTRIES_STACK h_fetched4ChangeStack; 
@@ -389,8 +247,8 @@ int GreenCollectionCreateInstance(GREEN_COLLECTION_HANDLE *azh_handle,  int expe
   m_TRACK_IF(GIndexesCreateInstance(&handle->h_gIndexesHandle,GreenCollectionEntryRawCompare,
     GreenCollectionEntryRawEquate, (void *) handle) != RETURNED)
   m_C_STACK_INIT(handle->h_gaps,BATEAU__C_STACK_BASE_PHYSICAL_COUNT)
-  handle->nh_indexFetchInternalBuffer = NULL;
-  handle->n_indexFetchSize = -1;
+  handle->nh_indexSequenceInternalBuffer = NULL;
+  handle->n_indexSequenceSize = -1;
 
   m_C_STACK_INIT(handle->h_fetched4ChangeStack,BATEAU__C_STACK_BASE_PHYSICAL_COUNT)
   // MINIMONITOR: CLEAN
@@ -494,6 +352,11 @@ int GreenCollectionFreeze(GREEN_COLLECTION_HANDLE handle,  char **nap_greenArray
   m_DIGGY_RETURN(handle->itemPhysicalCount)
 } // GreenCollectionFreeze
 
+enum {
+  FETCH_4__CHANGE,
+  FETCH_4__READ,
+  FETCH_4__REMOVE
+} ;
 
 // Obtain or retrieve emplacement for a green item (in the collection's array).
 //
@@ -673,23 +536,23 @@ int GreenCollectionClear (GREEN_COLLECTION_HANDLE handle) {
 // Ret:
 // - COMPLETED__OK:
 // - COMPLETED__BUT:
-static int o_GreenCollectionSetIndexFetchSize(GREEN_COLLECTION_HANDLE cp_handle) {
+static int o_GreenCollectionSetIndexSequenceSize(GREEN_COLLECTION_HANDLE cp_handle) {
   m_DIGGY_BOLLARD()
-m_DIGGY_VAR_D(cp_handle->n_indexFetchSize)
-  if (cp_handle->n_indexFetchSize >= 0) m_DIGGY_RETURN(COMPLETED__BUT)
-  cp_handle->n_indexFetchSize = o_IndexFetchSize(cp_handle->gRequestCriterionCountMax,
+m_DIGGY_VAR_D(cp_handle->n_indexSequenceSize)
+  if (cp_handle->n_indexSequenceSize >= 0) m_DIGGY_RETURN(COMPLETED__BUT)
+  cp_handle->n_indexSequenceSize = o_IndexSequenceSize(cp_handle->gRequestCriterionCountMax,
     cp_handle->n_gKeySize, cp_handle->gKeyCountMax);
-m_DIGGY_VAR_D(cp_handle->n_indexFetchSize)
+m_DIGGY_VAR_D(cp_handle->n_indexSequenceSize)
   m_DIGGY_RETURN(COMPLETED__OK)
-} // o_GreenCollectionSetIndexFetchSize
+} // o_GreenCollectionSetIndexSequenceSize
 
   
 // Public function; see description in .h
 int GreenCollectionAddIndex (GREEN_COLLECTION_HANDLE handle, int gKeyCount,
-  int *na_indexFetchSize) {
+  int *na_indexSequenceSize) {
   m_DIGGY_BOLLARD()
   m_ASSERT(!handle->b_frozen)
-  m_ASSERT(handle->n_indexFetchSize == -1)
+  m_ASSERT(handle->n_indexSequenceSize == -1)
   // MINIMONITOR: ANY
   m_TRACK_IF(GreenCollectionRefreshIndexesInternal(handle,b_TRUE) != RETURNED)
   // MINIMONITOR: CLEAN
@@ -703,10 +566,10 @@ int GreenCollectionAddIndex (GREEN_COLLECTION_HANDLE handle, int gKeyCount,
     gKeyCount);
   m_TRACK_IF(newIndexLabel < 0)
   if (handle->gKeyCountMax < gKeyCount) handle->gKeyCountMax = gKeyCount;
-  if (na_indexFetchSize != NULL) {
-    m_ASSERT(o_GreenCollectionSetIndexFetchSize(handle) == COMPLETED__OK)
-m_DIGGY_VAR_D(handle->n_indexFetchSize)
-    *na_indexFetchSize = handle->n_indexFetchSize;
+  if (na_indexSequenceSize != NULL) {
+    m_ASSERT(o_GreenCollectionSetIndexSequenceSize(handle) == COMPLETED__OK)
+m_DIGGY_VAR_D(handle->n_indexSequenceSize)
+    *na_indexSequenceSize = handle->n_indexSequenceSize;
   } // if
 
   m_DIGGY_RETURN(newIndexLabel)
@@ -715,21 +578,21 @@ m_DIGGY_VAR_D(handle->n_indexFetchSize)
   
 // Public function; see description in .h
 int GreenCollectionIndexRequestRNew(GREEN_COLLECTION_HANDLE cp_handle,
-  char* nf_indexFetchAutomaticBuffer) {
+  char* nf_indexSequenceAutomaticBuffer) {
   m_DIGGY_BOLLARD()
-  m_ASSERT(nf_indexFetchAutomaticBuffer != NULL || !cp_handle->b_frozen) 
+  m_ASSERT(nf_indexSequenceAutomaticBuffer != NULL || !cp_handle->b_frozen) 
 
-  char *indexFetchBuffer = nf_indexFetchAutomaticBuffer; // a priori
-  if (indexFetchBuffer == NULL) {
-    if (cp_handle->nh_indexFetchInternalBuffer == NULL) {
-      o_GreenCollectionSetIndexFetchSize(cp_handle);
-m_DIGGY_VAR_D(cp_handle->n_indexFetchSize)
-      m_MALLOC(cp_handle->nh_indexFetchInternalBuffer, cp_handle->n_indexFetchSize)
+  char *indexSequenceBuffer = nf_indexSequenceAutomaticBuffer; // a priori
+  if (indexSequenceBuffer == NULL) {
+    if (cp_handle->nh_indexSequenceInternalBuffer == NULL) {
+      o_GreenCollectionSetIndexSequenceSize(cp_handle);
+m_DIGGY_VAR_D(cp_handle->n_indexSequenceSize)
+      m_MALLOC(cp_handle->nh_indexSequenceInternalBuffer, cp_handle->n_indexSequenceSize)
     } // if 
-    indexFetchBuffer = cp_handle->nh_indexFetchInternalBuffer;
+    indexSequenceBuffer = cp_handle->nh_indexSequenceInternalBuffer;
   } // if   
 
-  mo_IndexFetchInit(indexFetchBuffer);
+  o_IndexSequenceInit(indexSequenceBuffer);
 
   // MINIMONITOR: ANY
   m_TRACK_IF(GreenCollectionRefreshIndexesInternal(cp_handle,b_TRUE) != RETURNED)
@@ -739,21 +602,21 @@ m_DIGGY_VAR_D(cp_handle->n_indexFetchSize)
 
 // Public function; see description in .h
 int GreenCollectionIndexRequestRAddCriterion(GREEN_COLLECTION_HANDLE cp_handle,
-  char* nf_indexFetchAutomaticBuffer, struct G_REQUEST_CRITERION criterion, char b_lastCriterion) {
+  char* nf_indexSequenceAutomaticBuffer, struct G_REQUEST_CRITERION criterion, char b_lastCriterion) {
   m_DIGGY_BOLLARD()
 m_DIGGY_VAR_D(b_lastCriterion)
 //  m_ASSERT(indexSeekFlags != ALL_FLAGS_OFF0) 
 // TODO: Ensure GreenCollectionIndexRequestRNew() was called properly
   // MINIMONITOR: CLEAN
-  m_ASSERT(nf_indexFetchAutomaticBuffer != NULL || !cp_handle->b_frozen) 
+  m_ASSERT(nf_indexSequenceAutomaticBuffer != NULL || !cp_handle->b_frozen) 
 
-  char *indexFetchBuffer = nf_indexFetchAutomaticBuffer; // a priori
-  if (indexFetchBuffer == NULL) {
-    indexFetchBuffer = cp_handle->nh_indexFetchInternalBuffer;
+  char *indexSequenceBuffer = nf_indexSequenceAutomaticBuffer; // a priori
+  if (indexSequenceBuffer == NULL) {
+    indexSequenceBuffer = cp_handle->nh_indexSequenceInternalBuffer;
   } // if   
-  m_ASSERT(indexFetchBuffer != NULL)
+  m_ASSERT(indexSequenceBuffer != NULL)
 
-  int completed = m_IndexFetchAddCriterion(indexFetchBuffer, cp_handle->gRequestCriterionCountMax,
+  int completed = IndexSequenceAddCriterion(indexSequenceBuffer, cp_handle->gRequestCriterionCountMax,
     cp_handle->n_gKeySize, cp_handle->gKeyCountMax, criterion, b_lastCriterion);
   m_TRACK_IF(completed < 0)
 
@@ -762,19 +625,19 @@ m_DIGGY_VAR_D(b_lastCriterion)
 
 // Public function; see description in .h
 int GreenCollectionIndexRequestV(GREEN_COLLECTION_HANDLE cp_handle,
-  char* nf_indexFetchAutomaticBuffer, int criterionCount, int indexLabel1,
+  char* nf_indexSequenceAutomaticBuffer, int criterionCount, int indexLabel1,
   unsigned int indexSeekFlags1, void *cfr_gKeys1, va_list extraCriteria) {
   m_DIGGY_BOLLARD()
 
   m_ASSERT(criterionCount > 0)
 
-  m_TRACK_IF(GreenCollectionIndexRequestRNew(cp_handle,nf_indexFetchAutomaticBuffer) != 
+  m_TRACK_IF(GreenCollectionIndexRequestRNew(cp_handle,nf_indexSequenceAutomaticBuffer) != 
     RETURNED)
 
   unsigned int criteriaOpFlags = ALL_FLAGS_OFF0;
   if (criterionCount > 1) criteriaOpFlags = va_arg(extraCriteria,unsigned int);
   int completed = GreenCollectionIndexRequestRAddCriterion(cp_handle,
-    nf_indexFetchAutomaticBuffer,
+    nf_indexSequenceAutomaticBuffer,
     om_GRequestCriterion(indexLabel1,indexSeekFlags1,cfr_gKeys1, criteriaOpFlags),
     criterionCount == 1); 
   switch (completed) { 
@@ -784,7 +647,7 @@ int GreenCollectionIndexRequestV(GREEN_COLLECTION_HANDLE cp_handle,
   break; default: m_TRACK() } // switch
 
   int i = 1; for (; i < criterionCount;  i++) {
-    switch (GreenCollectionIndexRequestRAddCriterion(cp_handle,nf_indexFetchAutomaticBuffer,
+    switch (GreenCollectionIndexRequestRAddCriterion(cp_handle,nf_indexSequenceAutomaticBuffer,
       om_GRequestCriterion(va_arg(extraCriteria,int), va_arg(extraCriteria,unsigned int),
     va_arg(extraCriteria,char *), va_arg(extraCriteria,unsigned int)),criterionCount == i+1)) {
     case COMPLETED__OK:
@@ -798,14 +661,14 @@ int GreenCollectionIndexRequestV(GREEN_COLLECTION_HANDLE cp_handle,
 
 // Public function; see description in .h
 int GreenCollectionIndexRequest(GREEN_COLLECTION_HANDLE cp_handle,
-  char* nf_indexFetchHeaderAutomaticBuffer, int criterionCount, int indexLabel1,
+  char* nf_indexSequenceHeaderAutomaticBuffer, int criterionCount, int indexLabel1,
   unsigned int indexSeekFlags1, void *cfr_gKeys1, ...) {
   m_DIGGY_BOLLARD()
 m_DIGGY_VAR_INDEX_SEEK_FLAGS(indexSeekFlags1)
   va_list extraCriteria;
   va_start(extraCriteria,cfr_gKeys1);
 
-  int completed = GreenCollectionIndexRequestV(cp_handle,nf_indexFetchHeaderAutomaticBuffer,
+  int completed = GreenCollectionIndexRequestV(cp_handle,nf_indexSequenceHeaderAutomaticBuffer,
     criterionCount,indexLabel1,indexSeekFlags1,cfr_gKeys1,extraCriteria);
   switch (completed) {
   case COMPLETED__OK:
@@ -820,35 +683,32 @@ m_DIGGY_VAR_INDEX_SEEK_FLAGS(indexSeekFlags1)
 
 // Public function; see description in .h
 int GreenCollectionIndexFetch(GREEN_COLLECTION_HANDLE cp_handle,
-  char* nf_indexFetchAutomaticBuffer, unsigned int indexFetchFlags,
+  char* nf_indexSequenceAutomaticBuffer, unsigned int indexFetchFlags,
   char **acvntr_greenItemStuff, int *nacvn_entry) {
   m_DIGGY_BOLLARD()
   // MINIMONITOR: ANY
 m_DIGGY_VAR_INDEX_FETCH_FLAGS(indexFetchFlags)
 
-  char *indexFetchBuffer = (nf_indexFetchAutomaticBuffer != NULL? nf_indexFetchAutomaticBuffer:
-    cp_handle->nh_indexFetchInternalBuffer);
-  m_ASSERT(indexFetchBuffer != NULL)
+  char *indexSequenceBuffer = (nf_indexSequenceAutomaticBuffer != NULL? nf_indexSequenceAutomaticBuffer:
+    cp_handle->nh_indexSequenceInternalBuffer);
+  m_ASSERT(indexSequenceBuffer != NULL)
 
   if (b_FLAGS_ON(indexFetchFlags,INDEX_FETCH_FLAG__RESET)) {
     m_TRACK_IF(GreenCollectionRefreshIndexesInternal(cp_handle,b_TRUE) != RETURNED)
     // MINIMONITOR: CLEAN
-    int fetch4 = FETCH_4__CHANGE; // a priori
-    if (b_FLAGS_ON(indexFetchFlags,INDEX_FETCH_FLAG__READ)) fetch4 = FETCH_4__READ;
-    else if (b_FLAGS_ON(indexFetchFlags,INDEX_FETCH_FLAG__REMOVE)) fetch4 = FETCH_4__REMOVE;
-
-    m_TRACK_IF(ml_GIndexesFetchReset(cp_handle->h_gIndexesHandle,indexFetchBuffer,
-      b_FLAGS_ON(indexFetchFlags, INDEX_FETCH_FLAG__DESCENDING), fetch4) != RETURNED) 
+    m_TRACK_IF(l_GIndexesSequenceReset(cp_handle->h_gIndexesHandle,indexSequenceBuffer,
+      b_FLAGS_ON(indexFetchFlags, INDEX_FETCH_FLAG__DESCENDING)/*, fetch4 */) != RETURNED) 
   } // if    
 
   int n_entry = UNDEFINED;
   int result = RESULT__NOT_FOUND;
 
   if (b_FLAGS_ON(indexFetchFlags,INDEX_FETCH_FLAG__NEXT)) {
-    m_TRACK_IF(ml_GIndexesFetchNext(cp_handle->h_gIndexesHandle,indexFetchBuffer,&n_entry) !=
+    m_TRACK_IF(l_GIndexesSequenceNext(cp_handle->h_gIndexesHandle,indexSequenceBuffer,b_FLAGS_ON(
+      indexFetchFlags,INDEX_FETCH_FLAG__DESCENDING),&n_entry) !=
       RETURNED)
   } else {
-    m_TRACK_IF(ml_GIndexesFetchCurrent(cp_handle->h_gIndexesHandle,indexFetchBuffer,&n_entry) !=
+    m_TRACK_IF(l_GIndexesSequenceCurrent(cp_handle->h_gIndexesHandle,indexSequenceBuffer,&n_entry) !=
       RETURNED)
   } // if
 m_DIGGY_VAR_D(n_entry)
@@ -856,11 +716,10 @@ m_DIGGY_VAR_D(n_entry)
 m_DIGGY_VAR_RESULT(result)
 
   int n_fetch4 = -1 ; // No fetch a priori
-  if ((n_entry != -1) || (b_FLAGS_ON(indexFetchFlags,INDEX_FETCH_FLAG__NEXT) &&
-    b_FLAGS_ON(indexFetchFlags,INDEX_FETCH_FLAG__RESET) &&
-    b_FLAGS_ON(indexFetchFlags,INDEX_FETCH_FLAG__CHANGE) &&
-    b_FLAGS_ON(indexFetchFlags,INDEX_FETCH_FLAG__SMART))) n_fetch4 = o_IndexFetchGetHeaderPtr(
-      indexFetchBuffer)->fetch4 ;
+// TODO: do not limit anymore smart fetch usage ????
+  if ((n_entry != -1) || b_FLAGS_ON(indexFetchFlags,INDEX_FETCH_FLAGS__FETCH) ) n_fetch4 = 
+    (b_FLAGS_ON(indexFetchFlags,INDEX_FETCH_FLAG__READ_ONLY)? FETCH_4__READ: (b_FLAGS_ON(indexFetchFlags,
+    INDEX_FETCH_FLAG__REMOVE)? FETCH_4__REMOVE: FETCH_4__CHANGE)); 
 
   // MINIMONITOR: ANY 
   
