@@ -34,7 +34,7 @@ struct ALARM_TIMETABLE {
 
 // #see GREEN_HANDLER__COMPARE_FUNCTION @ c-ansi/green.h
 static int AlarmTimetableCompare (void *nr_privateHandle, char b_frozen, int indexLabel,
-  int keyRank, char *pr_aGreenItemStuff, char *npr_bGreenItemStuff, void *cr_bKeys) {
+  int keyRank, char *pr_aGreenItemStuff, char *npr_bGreenItemStuff, union GENERIC_PARAMETER cr_bKeys) {
   m_DIGGY_BOLLARD_S()
 m_DIGGY_INFO("indexLabel=%d",indexLabel)
   ALARM_TIMETABLE_HANDLE handle = (ALARM_TIMETABLE_HANDLE) nr_privateHandle;
@@ -47,14 +47,14 @@ m_DIGGY_INFO("indexLabel=%d",indexLabel)
   int comparison = UNDEFINED;
   switch (indexLabel) {
   case ID_INDEX_LABEL:
-    { g_ATT_ID_unsigned_int bAttId = (g_ATT_ID_unsigned_int)(GENERIC_INTEGER)cr_bKeys; // a priori
+    { g_ATT_ID_unsigned_int bAttId = cr_bKeys.c_natural; // a priori
       if (np_bTimelineStuff != NULL) {
         bAttId = np_bTimelineStuff->attId;
       } // if
       comparison = GET_COMPARISON(p_aTimelineStuff->attId,bAttId);
     } // bAttId
   break; case TIME_INDEX_LABEL:
-    { gen_ATT_TIME_long bAttTime = (gen_ATT_TIME_long)(GENERIC_INTEGER)cr_bKeys; // a priori
+    { gen_ATT_TIME_long bAttTime = cr_bKeys.c_integer; // a priori
       if (np_bTimelineStuff != NULL) {
         bAttTime = np_bTimelineStuff->attTime;
       } // if
@@ -97,7 +97,7 @@ int AlarmTimetableProgram (ALARM_TIMETABLE_HANDLE handle, g_ATT_ID_unsigned_int 
   int result = UNDEFINED; 
 
   m_ASSERT(GreenCollectionIndexRequest(handle->h_timelinesHandle, NULL, 1, ID_INDEX_LABEL,
-    INDEX_SEEK_FLAGS__EQUAL,(void *)(GENERIC_INTEGER)attId) == COMPLETED__OK) 
+    INDEX_SEEK_FLAGS__EQUAL,(union GENERIC_PARAMETER){.c_natural = attId}) == COMPLETED__OK) 
 
   switch (result = GreenCollectionIndexFetch(handle->h_timelinesHandle, NULL, 
     b_newAlarm ? INDEX_FETCH_FLAGS__FETCH: INDEX_FETCH_FLAGS__REMOVE, 
@@ -128,7 +128,7 @@ int AlarmTimetableGetRefreshTime (ALARM_TIMETABLE_HANDLE handle,
   TIMELINE_STUFF tc_timelineStuff = (TIMELINE_STUFF) UNDEFINED;
 
   m_ASSERT(GreenCollectionIndexRequest(handle->h_timelinesHandle, NULL, 1, TIME_INDEX_LABEL,
-    INDEX_SEEK_FLAGS__ANY, (void *)UNDEFINED) == COMPLETED__OK) 
+    INDEX_SEEK_FLAGS__ANY, UNDEFINED_GENERIC_ARGUMENT) == COMPLETED__OK) 
 
   switch (result = GreenCollectionIndexFetch(handle->h_timelinesHandle, NULL, 
     INDEX_FETCH_FLAGS__READ_ONLY, (char**)&tc_timelineStuff,  NULL)) {
@@ -155,7 +155,7 @@ int AlarmTimetableRefresh (ALARM_TIMETABLE_HANDLE handle, gen_ATT_TIME_long refr
 
   do {
     m_ASSERT(GreenCollectionIndexRequest(handle->h_timelinesHandle, NULL, 1, TIME_INDEX_LABEL,
-      INDEX_SEEK_FLAGS__LESS_EQUAL, (void*)refreshAttTime) == COMPLETED__OK)
+      INDEX_SEEK_FLAGS__LESS_EQUAL, (union GENERIC_PARAMETER){ .c_integer = refreshAttTime}) == COMPLETED__OK)
     switch (result = GreenCollectionIndexFetch(handle->h_timelinesHandle, NULL, 
       INDEX_FETCH_FLAGS__REMOVE, (char**)&tc_timelineStuff, NULL)) {
     case RESULT__FOUND:

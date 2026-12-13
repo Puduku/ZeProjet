@@ -156,13 +156,13 @@ struct GREEN_COLLECTION {
 
 // typedef GREEN_HANDLER__COMPARE_FUNCTION
 static int NotEnabledCompare(void *cpr_handle, char b_frozen, int indexLabel, int gKeyRank,
-  char *pr_aGreenItemStuff, char *npr_bGreenItemStuff, void *cr_bGKeys) {
+  char *pr_aGreenItemStuff, char *npr_bGreenItemStuff, union GENERIC_PARAMETER cr_bGKeys) {
   m_RAISE(ANOMALY__SHOULD_NOT_BE_HERE)
 } // NotEnabledCompare
 
 // typedef GREEN_HANDLER__EQUATE_FUNCTION
 static int  NotEnabledEquate(void *cpr_handle,  char b_frozen,
-  int indexLabel, int gKeyRank,  char *pr_aGreenItemStuff, void *r_bGKeys) {
+  int indexLabel, int gKeyRank,  char *pr_aGreenItemStuff, union GENERIC_PARAMETER r_bGKeys) {
   m_RAISE(ANOMALY__SHOULD_NOT_BE_HERE)
 } // NotEnabledEquate
 
@@ -178,14 +178,14 @@ static int  NotEnabledEquate(void *cpr_handle,  char b_frozen,
 
 // ENTRY_RAW_COMPARE_FUNCTION
 static int GreenCollectionEntryRawCompare (void *r_handle, int indexLabel, int gKeyRank, int aEntry,
-  int n_bEntry, void *cr_bGKeys) {
+  int n_bEntry, union GENERIC_PARAMETER cr_bGKeys) {
   m_DIGGY_BOLLARD_S()
   GREEN_COLLECTION_HANDLE handle = (GREEN_COLLECTION_HANDLE) r_handle;
 
   char *r_aGreenItemStuff = r_GREEN_COLLECTION_GET_GREEN_ITEM_STUFF(handle,aEntry);
   char *nr_bGreenItemStuff =
   (n_bEntry == -1? NULL: r_GREEN_COLLECTION_GET_GREEN_ITEM_STUFF(handle,n_bEntry));
-m_DIGGY_VAR_P(cr_bGKeys)
+//m_DIGGY_VAR_P(cr_bGKeys)
   int comparison = handle->greenHandlerCompareFunction(handle->r_greenHandlerHandle,
     handle->b_frozen, indexLabel,gKeyRank, r_aGreenItemStuff, nr_bGreenItemStuff, cr_bGKeys);
   m_TRACK_IF(comparison < 0)
@@ -195,7 +195,7 @@ m_DIGGY_VAR_P(cr_bGKeys)
 
 // ENTRY_RAW_EQUATE_FUNCTION
 static int GreenCollectionEntryRawEquate (void *r_handle, int indexLabel, int gKeyRank, int aEntry,
-  void *r_bGKeys) {
+  union GENERIC_PARAMETER r_bGKeys) {
   m_DIGGY_BOLLARD_S()
   GREEN_COLLECTION_HANDLE handle = (GREEN_COLLECTION_HANDLE) r_handle;
 
@@ -626,7 +626,7 @@ m_DIGGY_VAR_D(b_lastCriterion)
 // Public function; see description in .h
 int GreenCollectionIndexRequestV(GREEN_COLLECTION_HANDLE cp_handle,
   char* nf_indexSequenceAutomaticBuffer, int criterionCount, int indexLabel1,
-  unsigned int indexSeekFlags1, void *cfr_gKeys1, va_list extraCriteria) {
+  unsigned int indexSeekFlags1, union GENERIC_PARAMETER cfr_gKeys1, va_list extraCriteria) {
   m_DIGGY_BOLLARD()
 
   m_ASSERT(criterionCount > 0)
@@ -649,7 +649,8 @@ int GreenCollectionIndexRequestV(GREEN_COLLECTION_HANDLE cp_handle,
   int i = 1; for (; i < criterionCount;  i++) {
     switch (GreenCollectionIndexRequestRAddCriterion(cp_handle,nf_indexSequenceAutomaticBuffer,
       om_GRequestCriterion(va_arg(extraCriteria,int), va_arg(extraCriteria,unsigned int),
-    va_arg(extraCriteria,char *), va_arg(extraCriteria,unsigned int)),criterionCount == i+1)) {
+      va_arg(extraCriteria,union GENERIC_PARAMETER), va_arg(extraCriteria,unsigned int)),
+      criterionCount == i+1)) {
     case COMPLETED__OK:
     break; case COMPLETED__BUT:
       completed = COMPLETED__BUT;
@@ -662,7 +663,7 @@ int GreenCollectionIndexRequestV(GREEN_COLLECTION_HANDLE cp_handle,
 // Public function; see description in .h
 int GreenCollectionIndexRequest(GREEN_COLLECTION_HANDLE cp_handle,
   char* nf_indexSequenceHeaderAutomaticBuffer, int criterionCount, int indexLabel1,
-  unsigned int indexSeekFlags1, void *cfr_gKeys1, ...) {
+  unsigned int indexSeekFlags1, union GENERIC_PARAMETER cfr_gKeys1, ...) {
   m_DIGGY_BOLLARD()
 m_DIGGY_VAR_INDEX_SEEK_FLAGS(indexSeekFlags1)
   va_list extraCriteria;

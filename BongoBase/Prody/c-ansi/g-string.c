@@ -166,7 +166,7 @@ int GStringSetDestroyInstance(g_G_STRING_SET_STUFF xh_notNamedObjectStuff,  int 
 // =========
 
 
-struct G_KEY_SETTINGS {
+struct GS_KEY_SETTINGS {
   int gStringSetElement;
   int gsKeysComparison;
   union {
@@ -186,7 +186,7 @@ struct G_KEY_SETTINGS {
 
 struct INDEX_PROPERTIES {
   int gKeyCount;
-  struct G_KEY_SETTINGS *hs_gKeysSettings;
+  struct GS_KEY_SETTINGS *hs_gsKeySettings;
 };
 
 
@@ -261,55 +261,55 @@ static int GStringsDisengage(void *r_handle,  char *r_greenItemStuff) {
 
 // #SEE GREEN_HANDLER__COMPARE_FUNCTION @ c-ansi/green.h
 static int GStringsCompare(void *cpr_handle,  char b_frozen, int indexLabel,  int gKeyRank,
-  char *pr_aGreenItemStuff,  char *npr_bGreenItemStuff,  void *cr_bGKeys) {
+  char *pr_aGreenItemStuff,  char *npr_bGreenItemStuff,  union GENERIC_PARAMETER cr_bGKeys) {
   m_DIGGY_BOLLARD()
   G_STRINGS_HANDLE p_handle = (G_STRINGS_HANDLE) cpr_handle;
   m_CHECK_MAGIC_FIELD(G_STRINGS_HANDLE,p_handle)
   m_ASSERT(indexLabel < p_handle->indexesNumber)
 m_DIGGY_INFO("indexLabel=%d gKeyRank=%d",indexLabel,gKeyRank)
   // Key settings:
-  struct G_KEY_SETTINGS *ap_gKeySettings = (struct G_KEY_SETTINGS *)UNDEFINED;
+  struct GS_KEY_SETTINGS *ap_gsKeySettings = (struct GS_KEY_SETTINGS *)UNDEFINED;
   { struct INDEX_PROPERTIES *ap_indexProperties = p_handle->vnhs_indexesProperties + indexLabel;
 
     m_ASSERT(gKeyRank < ap_indexProperties->gKeyCount)
-    ap_gKeySettings = ap_indexProperties->hs_gKeysSettings + gKeyRank;
+    ap_gsKeySettings = ap_indexProperties->hs_gsKeySettings + gKeyRank;
   } // struct INDEX_PROPERTIES
 
   // Bare key 'a':
   union BARE_GS_KEY aBareGsKey ;
   { G_STRING_STUFF p_aGStringStuff = (G_STRING_STUFF) pr_aGreenItemStuff +
-      ap_gKeySettings->gStringSetElement;
-    m_BARE_GS_KEY__G_STRING(aBareGsKey,  ap_gKeySettings->gsKeysComparison, p_aGStringStuff,
-      ap_gKeySettings->select.intrinsicValueComparison.pStringIntrinsicValueFunction,
-      ap_gKeySettings->select.intrinsicValueComparison.pr_pStringIntrinsicValueFunctionHandle);
+      ap_gsKeySettings->gStringSetElement;
+    m_BARE_GS_KEY__G_STRING(aBareGsKey,  ap_gsKeySettings->gsKeysComparison, p_aGStringStuff,
+      ap_gsKeySettings->select.intrinsicValueComparison.pStringIntrinsicValueFunction,
+      ap_gsKeySettings->select.intrinsicValueComparison.pr_pStringIntrinsicValueFunctionHandle);
   } // G_STRING_STUFF
 
   // Bare key 'b':
   union BARE_GS_KEY bBareGsKey ;
   if (npr_bGreenItemStuff != NULL) {
     G_STRING_STUFF p_bGStringStuff = (G_STRING_STUFF) npr_bGreenItemStuff + 
-      ap_gKeySettings->gStringSetElement;
-    m_BARE_GS_KEY__G_STRING(bBareGsKey,  ap_gKeySettings->gsKeysComparison, p_bGStringStuff,
-      ap_gKeySettings->select.intrinsicValueComparison.pStringIntrinsicValueFunction,
-      ap_gKeySettings->select.intrinsicValueComparison.pr_pStringIntrinsicValueFunctionHandle);
+      ap_gsKeySettings->gStringSetElement;
+    m_BARE_GS_KEY__G_STRING(bBareGsKey,  ap_gsKeySettings->gsKeysComparison, p_bGStringStuff,
+      ap_gsKeySettings->select.intrinsicValueComparison.pStringIntrinsicValueFunction,
+      ap_gsKeySettings->select.intrinsicValueComparison.pr_pStringIntrinsicValueFunctionHandle);
   } else {
-    const struct GS_KEY *ap_bGsKey = ((const struct GS_KEY *)cr_bGKeys) + gKeyRank;
+    const struct GS_KEY *ap_bGsKey = ((const struct GS_KEY *)cr_bGKeys.cr_pointer) + gKeyRank;
 m_DIGGY_VAR_P(ap_bGsKey)
-m_DIGGY_VAR_D((ap_bGsKey)->gsKeysComparison) m_DIGGY_VAR_D(ap_gKeySettings->gsKeysComparison)
-    m_BARE_GS_KEY__GS_KEY(bBareGsKey,  ap_gKeySettings->gsKeysComparison,  ap_bGsKey)
+m_DIGGY_VAR_D((ap_bGsKey)->gsKeysComparison) m_DIGGY_VAR_D(ap_gsKeySettings->gsKeysComparison)
+    m_BARE_GS_KEY__GS_KEY(bBareGsKey,  ap_gsKeySettings->gsKeysComparison,  ap_bGsKey)
   } // if
   
   // Compare bare keys:
   int comparison = UNDEFINED;
-m_DIGGY_INFO("ap_gKeySettings->gsKeysComparison=%d",ap_gKeySettings->gsKeysComparison)
-  switch (ap_gKeySettings->gsKeysComparison) {
+m_DIGGY_INFO("ap_gsKeySettings->gsKeysComparison=%d",ap_gsKeySettings->gsKeysComparison)
+  switch (ap_gsKeySettings->gsKeysComparison) {
   case P_STRING__GS_KEYS_COMPARISON:
 m_DIGGY_VAR_P_STRING(aBareGsKey.cp_pString)
 m_DIGGY_VAR_P_STRING(bBareGsKey.cp_pString)
 m_DIGGY_INFO("aBareGsKey.cp_pString.string=%p  bBareGsKey.cp_pString.string=%p,",aBareGsKey.cp_pString.string,  bBareGsKey.cp_pString.string)
     comparison = ComparePStrings(aBareGsKey.cp_pString,  bBareGsKey.cp_pString,
-      ap_gKeySettings->select.pStringComparison.cn_isNeutralCharFunction,
-      ap_gKeySettings->select.pStringComparison.cn_toCharFunction,!b_SUB_STRING_2); 
+      ap_gsKeySettings->select.pStringComparison.cn_isNeutralCharFunction,
+      ap_gsKeySettings->select.pStringComparison.cn_toCharFunction,!b_SUB_STRING_2); 
   break; case INTRINSIC_VALUE__GS_KEYS_COMPARISON:
     comparison = GET_COMPARISON(aBareGsKey.cen_intrinsicValue,bBareGsKey.cen_intrinsicValue);
   break; case ACOLYT_VALUE__GS_KEYS_COMPARISON:
@@ -317,7 +317,7 @@ m_DIGGY_INFO("aBareGsKey.cp_pString.string=%p  bBareGsKey.cp_pString.string=%p,"
   break; case ACOLYT_HANDLE__GS_KEYS_COMPARISON:
     comparison = GET_COMPARISON(aBareGsKey.cnr_acolytHandle,bBareGsKey.cnr_acolytHandle);
   break; default:
-    m_RAISE(ANOMALY__VALUE__D,ap_gKeySettings->gsKeysComparison)
+    m_RAISE(ANOMALY__VALUE__D,ap_gsKeySettings->gsKeysComparison)
   } // switch
   
 m_DIGGY_VAR_COMPARISON(comparison)
@@ -388,14 +388,14 @@ int GStringsAddIndex(G_STRINGS_HANDLE handle, int gKeyCount,
   struct INDEX_PROPERTIES *a_indexProperties =
     handle->vnhs_indexesProperties + handle->indexesNumber-1 ;
 
-  m_MALLOC_ARRAY(a_indexProperties->hs_gKeysSettings,a_indexProperties->gKeyCount = gKeyCount)
+  m_MALLOC_ARRAY(a_indexProperties->hs_gsKeySettings,a_indexProperties->gKeyCount = gKeyCount)
 
   va_list ap ;
   va_start(ap,cfpr_gKey1PStringIntrinsicValueFunctionHandle) ;
 
   int i = 0;
-  struct G_KEY_SETTINGS *s_gKeysSettings = a_indexProperties->hs_gKeysSettings;
-  for ( ; i < gKeyCount ; i++, s_gKeysSettings++) {
+  struct GS_KEY_SETTINGS *s_gsKeySettings = a_indexProperties->hs_gsKeySettings;
+  for ( ; i < gKeyCount ; i++, s_gsKeySettings++) {
 m_DIGGY_INFO("i=%d, gKeyCount=%d",i,gKeyCount)
     if (i > 0) { 
       key1GStringSetElement = va_arg(ap,int);
@@ -407,18 +407,18 @@ m_DIGGY_INFO("i=%d, gKeyCount=%d",i,gKeyCount)
       
     } // if
     m_ASSERT(key1GStringSetElement < handle->gStringSetCardinality)
-    s_gKeysSettings->gStringSetElement = key1GStringSetElement;
+    s_gsKeySettings->gStringSetElement = key1GStringSetElement;
     int gStringConveyance = (handle->n_gStringConveyance >= 0? handle->n_gStringConveyance:
       handle->cps_gStringConveyances[key1GStringSetElement]);
-    switch (s_gKeysSettings->gsKeysComparison = key1GsKeysComparison) {
+    switch (s_gsKeySettings->gsKeysComparison = key1GsKeysComparison) {
     case P_STRING__GS_KEYS_COMPARISON:
-      s_gKeysSettings->select.pStringComparison.cn_isNeutralCharFunction =
+      s_gsKeySettings->select.pStringComparison.cn_isNeutralCharFunction =
         cn_gKey1IsNeutralCharFunction;
-      s_gKeysSettings->select.pStringComparison.cn_toCharFunction = cn_gKey1ToCharFunction;
+      s_gsKeySettings->select.pStringComparison.cn_toCharFunction = cn_gKey1ToCharFunction;
     break; case INTRINSIC_VALUE__GS_KEYS_COMPARISON:
-      s_gKeysSettings->select.intrinsicValueComparison.pStringIntrinsicValueFunction =
+      s_gsKeySettings->select.intrinsicValueComparison.pStringIntrinsicValueFunction =
         c_gKey1PStringIntrinsicValueFunction;
-      s_gKeysSettings->select.intrinsicValueComparison.pr_pStringIntrinsicValueFunctionHandle =
+      s_gsKeySettings->select.intrinsicValueComparison.pr_pStringIntrinsicValueFunctionHandle =
         cfpr_gKey1PStringIntrinsicValueFunctionHandle;
     break; case ACOLYT_VALUE__GS_KEYS_COMPARISON:
       m_ASSERT(gStringConveyance == VALUED_STRING__G_STRING_CONVEYANCE)
@@ -469,7 +469,7 @@ int GStringsIndexRequest(G_STRINGS_HANDLE cp_handle,
     va_start(arguments,cps_gKeys1);
     m_TRACK_IF((completed = GreenCollectionIndexRequestV(cp_handle->h_greenCollectionHandle,
       nf_indexRequestAutomaticBuffer, criterionCount, indexLabel1, indexSeekFlags1,
-      (void*)cps_gKeys1, arguments)) < 0)
+      (union GENERIC_PARAMETER){ .cpr_pointer = cps_gKeys1}, arguments)) < 0)
     va_end(arguments) ;
   } // arguments
   m_DIGGY_RETURN(completed)

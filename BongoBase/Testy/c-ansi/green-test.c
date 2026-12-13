@@ -25,8 +25,8 @@ static int testNumber = 0;
 
 // #SEE GREEN_HANDLER__COMPARE_FUNCTION @ c-ansi/green.h
 static int TestItemHandlerCompare(void *cpr_handle,  char b_frozen,  int indexLabel,
-  int keyRank, char *pr_aGreenItemStuff,  char *npr_bGreenItemStuff, void *cr_bGKeys) {
-  m_DIGGY_BOLLARD()
+  int keyRank, char *pr_aGreenItemStuff,  char *npr_bGreenItemStuff,
+  union GENERIC_PARAMETER cr_bGKeys) { m_DIGGY_BOLLARD()
   m_ASSERT(keyRank == 0)
 
   TEST_ITEM_STUFF aTestItemStuff = (TEST_ITEM_STUFF) pr_aGreenItemStuff;
@@ -35,12 +35,13 @@ static int TestItemHandlerCompare(void *cpr_handle,  char b_frozen,  int indexLa
   switch (indexLabel) {
   case ID_INDEX_LABEL: {
     int aId = aTestItemStuff->id ;
-    int bId = (n_bTestItemStuff != NULL? n_bTestItemStuff->id: *(int*)cr_bGKeys);
+    int bId = (n_bTestItemStuff != NULL? n_bTestItemStuff->id:
+      *(GENERIC_INTEGER*)cr_bGKeys.cr_pointer);
 // m_DIGGY_INFO("aId=%d, bId=%d",aId,bId)
     comparison = GET_COMPARISON(aId,bId);
   } break; case NAME_INDEX_LABEL: {
     const char *n_aName = aTestItemStuff->n_name ;
-    const char *n_bName = (const char *)cr_bGKeys;
+    const char *n_bName = cr_bGKeys.cp_pointer;
     if (n_bTestItemStuff != NULL) n_bName = n_bTestItemStuff->n_name;
 m_DIGGY_INFO("n_aName=%s, n_bName=%s aTestItemStuff->id=%d",n_aName,n_bName,aTestItemStuff->id)
     comparison = (n_aName==NULL? (n_bName==NULL? EQUAL_TO__COMPARISON: LESS_THAN__COMPARISON) :
@@ -198,9 +199,10 @@ m_DIGGY_VAR_INDEX_SEEK_FLAGS(c_indexSeekFlags1)
     b_readOnly = b_FLAGS_ON(indexFetchFlags,INDEX_FETCH_FLAG__READ_ONLY); 
 m_DIGGY_VAR_D(cc_idKey1)
     m_ASSERT(GreenCollectionIndexRequest(handle, (char*)NULL,
-      c_criterionCount, ID_INDEX_LABEL, c_indexSeekFlags1, &cc_idKey1,
+      c_criterionCount, ID_INDEX_LABEL, c_indexSeekFlags1,
+      (union GENERIC_PARAMETER){ .cr_pointer = &cc_idKey1},
       cc_criteriaOpFlags1, NAME_INDEX_LABEL,cc_indexSeekFlags2,
-      (void *)ccc_nameKey2, cc_criteriaOpFlags2) == COMPLETED__OK)
+      (union GENERIC_PARAMETER){ .cp_pointer = ccc_nameKey2}, cc_criteriaOpFlags2) == COMPLETED__OK)
   } // if
   int result = GreenCollectionIndexFetch(handle, (char*)NULL,
     indexFetchFlags, (char **)&nt_testItemStuff, &n_entry);

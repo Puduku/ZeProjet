@@ -420,8 +420,9 @@ int GStringsIndexRequest(G_STRINGS_HANDLE cp_handle,
 // Added value: ensure adding gs key(s) properly to criterion
 // #SEE om_GRequestCriterion  
 static inline struct G_REQUEST_CRITERION om_GRequestCriterionGsKeys(int indexLabel,
-  unsigned int indexSeekFlags, const struct GS_KEY* cfps_gKeys, unsigned int u_criteriaOpFlags) {
-  return om_GRequestCriterion(indexLabel,indexSeekFlags,(void *)cfps_gKeys,u_criteriaOpFlags);
+  unsigned int indexSeekFlags, const struct GS_KEY* cfps_gsKeys, unsigned int u_criteriaOpFlags) {
+  return om_GRequestCriterion(indexLabel,indexSeekFlags,(union GENERIC_PARAMETER){.cpr_pointer = cfps_gsKeys},
+    u_criteriaOpFlags);
 } // om_GRequestCriterionGsKeys
 
 
@@ -451,11 +452,11 @@ int GStringsIndexFetch(G_STRINGS_HANDLE cp_handle,
 // #SEE GStringsIndexFetch <gStringSet>
 static inline int m_GStringsIndexSingleFetch(G_STRINGS_HANDLE cp_handle, 
   char* nf_indexRequestAutomaticBuffer, int indexLabel, unsigned int indexSeekFlags,
-  const struct GS_KEY *cfps_gKeys, unsigned int indexFetchFlags,
+  const struct GS_KEY *cfps_gsKeys, unsigned int indexFetchFlags,
   g_G_STRING_SET_STUFF *acvnt_gStringSetStuff, int *nacvn_entry) {
   m_DIGGY_BOLLARD_S() 
   m_ASSERT(GStringsIndexRequest(cp_handle,nf_indexRequestAutomaticBuffer,1,indexLabel,
-    indexSeekFlags, cfps_gKeys) == COMPLETED__OK)
+    indexSeekFlags, cfps_gsKeys) == COMPLETED__OK)
   int result = GStringsIndexFetch(cp_handle,nf_indexRequestAutomaticBuffer,indexFetchFlags,
     acvnt_gStringSetStuff,nacvn_entry);
   m_TRACK_IF(result < 0)

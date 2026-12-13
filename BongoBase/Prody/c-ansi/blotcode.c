@@ -160,7 +160,7 @@ static void o_BlotfuncKeyName(struct BLOTFUNC_KEY_NAME *a_blotfuncKeyName, const
 
 // GREEN_HANDLER__COMPARE_FUNCTION
 static int BlotfuncsHandlerCompare (void *cpr_handle,  char b_frozen, int indexLabel,  int keyRank,
-  char *pr_aGreenItemStuff,  char *npr_bGreenItemStuff, void *cr_bGKeys) {
+  char *pr_aGreenItemStuff,  char *npr_bGreenItemStuff, union GENERIC_PARAMETER cr_bGKeys) {
   //m_DIGGY_BOLLARD_S()
   struct BLOTFUNCS_HANDLER *p_handle = (struct BLOTFUNCS_HANDLER *)cpr_handle; // protected
     // instance (safe for freeze) 
@@ -183,7 +183,7 @@ static int BlotfuncsHandlerCompare (void *cpr_handle,  char b_frozen, int indexL
     m_ASSERT(p_blotfuncEntryStuff->localBlotfuncNameEntry < blotlibStuff->localBlotfuncNamesNumber)
     o_BlotfuncKeyName(&bBlotfuncKeyName, blotlibStuff->np_prefix,
       blotlibStuff->cp_localBlotfuncNames[p_blotfuncEntryStuff->localBlotfuncNameEntry]);
-  } else bBlotfuncKeyName = *((struct BLOTFUNC_KEY_NAME*)cr_bGKeys); 
+  } else bBlotfuncKeyName = *((struct BLOTFUNC_KEY_NAME*)cr_bGKeys.cr_pointer); 
 
   int comparison = ComparePStrings(aBlotfuncKeyName.prefix, bBlotfuncKeyName.prefix,
     (IS_CHAR_FUNCTION)NULL,  (TO_CHAR_FUNCTION)NULL,!b_SUB_STRING_2);
@@ -395,7 +395,7 @@ m_DIGGY_VAR_P_STRING(blotfuncKeyName.name)
   BLOTFUNC_ENTRY_STUFF blotfuncEntryStuff = (BLOTFUNC_ENTRY_STUFF)UNDEFINED;
   switch(GreenCollectionIndexRequest(p_handle->ch_blotfuncsHandle,
     blotfuncsIndexRequestBuffer, 1, INDEX_LABEL0, INDEX_SEEK_FLAGS__EQUAL,
-    (void *) &blotfuncKeyName)) {
+    (union GENERIC_PARAMETER){.cr_pointer = &blotfuncKeyName})) {
   case COMPLETED__OK:
   break; case COMPLETED__BUT:
     m_RAISE(ANOMALY__UNEXPECTED_CASE)

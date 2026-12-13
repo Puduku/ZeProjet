@@ -88,7 +88,7 @@ m_DEFINE_ENUM_ALIAS_END()
 struct G_REQUEST_CRITERION {
   int indexLabel;
   unsigned int indexSeekFlags;
-  void *cfr_gKeys; // Only significant with Key-based seek flag(s)
+  union GENERIC_PARAMETER cfr_gKeys; // Only significant with Key-based seek flag(s)
   unsigned int criteriaOpFlags;
 } ;
 
@@ -104,7 +104,7 @@ struct G_REQUEST_CRITERION {
 // Returned:
 // - request criterion
 static inline struct G_REQUEST_CRITERION om_GRequestCriterion(int indexLabel,
-  unsigned int indexSeekFlags, void* cfr_gKeys, unsigned int criteriaOpFlags) {
+  unsigned int indexSeekFlags, union GENERIC_PARAMETER cfr_gKeys, unsigned int criteriaOpFlags) {
   struct G_REQUEST_CRITERION me = { .indexLabel = indexLabel,
     .indexSeekFlags = indexSeekFlags, .cfr_gKeys = cfr_gKeys, .criteriaOpFlags = criteriaOpFlags };
   return me;
@@ -126,6 +126,12 @@ static inline struct G_REQUEST_CRITERION om_GRequestCriterion(int indexLabel,
 // - RETURNED: Ok
 int o_IndexSequenceInit(char *z_me) ;
 
+// Passed:
+// - criterionCountMax:
+// - n_gKeySize:
+//   +  -1 special value: plain keys (not pointer) 
+//   +  >0: size of key data 
+// - gKeyCountMax: max number of keys for an index
 // 
 // Ret: index sequence buffer size
 int o_IndexSequenceSize(int criterionCountMax, int n_gKeySize, int gKeyCountMax);   
@@ -143,6 +149,10 @@ int o_IndexSequenceSize(int criterionCountMax, int n_gKeySize, int gKeyCountMax)
 // Passed:
 // - me: state before (potential) criteria rectification...
 // - criterionCountMax: MAX number of criteria (>= 1)
+// - n_gKeySize:
+//   +  -1 special value: plain keys (not pointer) 
+//   +  >0: size of key data 
+// - gKeyCountMax: max number of keys for an index
 // - criterion: criterion to add
 // - b_lastCriterion: last criterion ? (true / false)
 //

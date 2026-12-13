@@ -39,23 +39,34 @@
 // Ret: TRUE/FALSE
 #define ob_HARMONY(b_venus,b_mars) (!!(b_venus) == !!(b_mars))
 
-// 2. Generic integers
-// ------------------- 
+// 2. Generic parameters 
+// --------------------- 
 
-// Use that int type to transport safely common integers via "void *"
-// TODO: platform dependent - may not work at all out of POSIX-like platforms 
-// TODO: redondant avec (u)intptr_t ? same issue: (u)intptr_t is NOT conceived to transport safely
-// integer with (void*) pointers (is just conceived to convert pointers into integers) 
+// We assume long long int may not be transported properly as generic integer: 
 typedef long GENERIC_INTEGER ;
+typedef unsigned long GENERIC_NATURAL ;
 
+// Actually, since we use union GENERIC_PARAMETER, we don't that assert anymore:
 m_CT_ASSERT(sizeof(GENERIC_INTEGER)==sizeof(void *))
 
 // The simple, safe, ansi-c compatible, solution for handling generic arguments:
-union GENERIC {
-  void *c_pointer;
+// (Our FIGHT: do all our best to remove AVOIDABLE castings in the code) 
+union GENERIC_PARAMETER {
+  // ONLY cases your are "allowed" to cast to proper pointer "type" 
+  void *cr_pointer;
+  const void *cpr_pointer;
+  // You are supposed NEVER casting these data types:
+  char *c_pointer;
+  const char *cp_pointer;
   GENERIC_INTEGER c_integer;
+  GENERIC_NATURAL c_natural;
   double c_real;
 } ;
+
+#define UNDEFINED_GENERIC_ARGUMENT (union GENERIC_PARAMETER){.c_natural = UNDEFINED}
+
+//TODO:AJOUTER PRINCIPE: tout faire pour eviter de caster
+//TODO: dans p-string: les macros UNDEFINED_PAR => UNDEFINED_ARGUMENT
 
 
 

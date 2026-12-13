@@ -40,7 +40,7 @@
 // - GREATER_THAN__COMPARISON:
 // - -1: unexpected problem; anomaly is raised
 typedef int (*ENTRY_RAW_COMPARE_FUNCTION) (void *r_handle, int indexLabel, int gKeyRank,
-  int aEntry, int n_bEntry, void *cr_bGKeys) ;
+  int aEntry, int n_bEntry, union GENERIC_PARAMETER cr_bGKeys) ;
 
 // Index's virtual function to adequate an item with a key.
 //
@@ -56,7 +56,7 @@ typedef int (*ENTRY_RAW_COMPARE_FUNCTION) (void *r_handle, int indexLabel, int g
 // - ANSWER__NO: 
 // - -1: unexpected problem; anomaly is raised
 typedef int (*ENTRY_RAW_EQUATE_FUNCTION) (void *r_handle, int indexLabel, int gKeyRank,
-  int aEntry, void *r_bGKeys);
+  int aEntry, union GENERIC_PARAMETER r_bGKeys);
 
 struct G_INDEXES ; // Private!
 typedef struct G_INDEXES* G_INDEXES_HANDLE; // Public handle
@@ -165,8 +165,9 @@ struct INDEX_ENTRY_BLOCK {
 // Ret:
 // - RETURNED
 // - -1: anomaly is raised
-int GIndexesBSearch(G_INDEXES_HANDLE handle, int indexLabel, int n_bEntry, void *cr_bGKeys,
-  int *an_indexEntry, int *a_top, struct INDEX_ENTRY_BLOCK *cac_indexEntries) ; 
+int GIndexesBSearch(G_INDEXES_HANDLE handle, int indexLabel, int n_bEntry,
+  union GENERIC_PARAMETER cr_bGKeys, int *an_indexEntry, int *a_top,
+  struct INDEX_ENTRY_BLOCK *cac_indexEntries) ; 
 
 // Passed:
 // - handle:
@@ -194,7 +195,7 @@ int o_GIndexesGetItemEntry(G_INDEXES_HANDLE handle, int indexLabel, int indexEnt
 //   + GREATER_THAN__COMPARISON : "A" 'greater than' "B" 
 // - -1: unexpected problem; anomaly is raised
 int GIndexesEntryCompare(G_INDEXES_HANDLE handle, int indexLabel, int aEntry, int n_bEntry,
-  void *cr_bGKeys) ;
+  union GENERIC_PARAMETER cr_bGKeys) ;
 
 // Adequate an item with a key.
 //
@@ -208,7 +209,8 @@ int GIndexesEntryCompare(G_INDEXES_HANDLE handle, int indexLabel, int aEntry, in
 // - ANSWER__YES: 
 // - ANSWER__NO: 
 // - -1: unexpected problem; anomaly is raised
-int GIndexesEntryEquate(G_INDEXES_HANDLE handle, int indexLabel, int aEntry, void *r_bGKeys) ;
+int GIndexesEntryEquate(G_INDEXES_HANDLE handle, int indexLabel, int aEntry,
+  union GENERIC_PARAMETER r_bGKeys) ;
 
 
 // Ret:

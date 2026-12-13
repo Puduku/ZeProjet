@@ -188,8 +188,8 @@ int IndexSequenceAddCriterion(char *me, int criterionCountMax, int n_gKeySize, i
     b_FLAGS_OFF(criterion.indexSeekFlags,INDEX_SEEK_FLAGS__ANY)) {
     char *gKeysPtr = o_IndexSequenceGetExtraGKeysArray(me,criterionCountMax) + n_gKeySize *
       gKeyCountMax * (meHeaderPtr->i_criterionCount-1);
-    memcpy(gKeysPtr,(const char*)criterion.cfr_gKeys, n_gKeySize * gKeyCountMax);
-    criterion.cfr_gKeys = gKeysPtr;
+    memcpy(gKeysPtr,criterion.cfr_gKeys.cp_pointer, n_gKeySize * gKeyCountMax);
+    criterion.cfr_gKeys.c_pointer = gKeysPtr;
   } // if
 
   int completed = m_GRequestCriteriaAdd(o_IndexSequenceGetGRequestCriteria(me),
@@ -350,7 +350,6 @@ int l_GIndexesSequenceReset(G_INDEXES_HANDLE handle,char *indexSequence, char b_
     indexSequence);
   m_ASSERT(ap_1stGRequestCriterion->indexLabel < o_GIndexesGetIndexCount(handle)) 
 m_DIGGY_VAR_INDEX_SEEK_FLAGS(ap_1stGRequestCriterion->indexSeekFlags)
-m_DIGGY_VAR_P(ap_1stGRequestCriterion->cfr_gKeys)
 
   struct INDEX_SEQUENCE_HEADER *a_indexSequenceHeader =
     (struct INDEX_SEQUENCE_HEADER*)indexSequence;
@@ -367,7 +366,7 @@ m_DIGGY_VAR_INDEX_SEEK_FLAGS(ap_1stGRequestCriterion->indexSeekFlags)
       int top = UNDEFINED;
       int n_indexEntry = UNDEFINED;
       struct INDEX_ENTRY_BLOCK c_indexEntries; // UNDEFINED
-m_DIGGY_VAR_P(ap_1stGRequestCriterion->cfr_gKeys)
+//m_DIGGY_VAR_P(ap_1stGRequestCriterion->cfr_gKeys)
       m_TRACK_IF(GIndexesBSearch(handle,ap_1stGRequestCriterion->indexLabel, -1,
         ap_1stGRequestCriterion->cfr_gKeys, &n_indexEntry,&top, &c_indexEntries) != RETURNED);
       switch (ap_1stGRequestCriterion->indexSeekFlags) {
@@ -511,7 +510,7 @@ static inline int ml_GIndexesSequenceNextInternal(G_INDEXES_HANDLE handle,
 //   + ANSWER__NO : "A" item and "B" key(s) are NOT similar 
 // - -1: unexpected problem; anomaly is raised
 static int ml_GIndexesSeekEntryEquate(G_INDEXES_HANDLE handle, int indexLabel, int aEntry,
-  unsigned int indexSeekFlags, void *r_bGKeys) { m_DIGGY_BOLLARD()
+  unsigned int indexSeekFlags, union GENERIC_PARAMETER r_bGKeys) { m_DIGGY_BOLLARD()
   if (indexSeekFlags == INDEX_SEEK_FLAGS__ANY) return ANSWER__YES;
 
   int answer = ANSWER__NO; // a priori
