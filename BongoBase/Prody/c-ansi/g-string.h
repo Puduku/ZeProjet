@@ -292,26 +292,26 @@ typedef GENERIC_INTEGER (*P_STRING_INTRINSIC_VALUE_FUNCTION) (void *pr_handle,
 // Passed parameters for new index:
 // - gKeyCount: >= 1; 1:plain index; >=2:compound index  #SKIP
 // - na_indexSequenceBufferSize:
-// - key1GStringSetElement: between [0 ; <g-string set cardinality>[ ; the g-string set's
+// - gStringSetElement1: between [0 ; <g-string set cardinality>[ ; the g-string set's
 //   element serving as first key of the index
-// - key1GsKeysComparison: #see enum-GS_KEYS_COMPARISON
+// - gsKeysComparison1: #see enum-GS_KEYS_COMPARISON
 //   ACOLYT_VALUE__GS_KEYS_COMPARISON : only possible with VALUED_STRING__G_STRING_CONVEYANCE
 //   ACOLYT_HANDLE__GS_KEYS_COMPARISON : only possible with NAMED_OBJECT__G_STRING_CONVEYANCE
-// - cn_gKey1IsNeutralCharFunction: only significant with P_STRING__GS_KEYS_COMPARISON 
+// - cn_isNeutralCharFunction1: only significant with P_STRING__GS_KEYS_COMPARISON 
 //   + NULL: DO NOT eliminate neutral chars before comparison 
 //   + non NULL: eliminate neutral chars before comparison 
-// - cn_gKey1ToCharFunction: only significant with P_STRING__GS_KEYS_COMPARISON 
+// - cn_toCharFunction1: only significant with P_STRING__GS_KEYS_COMPARISON 
 //   + NULL: NO conversion applied before comparison 
 //   + non NULL: conversion applied before comparison 
-// - c_gKey1PStringIntrinsicValueFunction: only significant with INTRINSIC_VALUE__GS_KEYS_COMPARISON
-// - cfpr_gKey1PStringIntrinsicValueFunctionHandle: only significant with
+// - c_pStringIntrinsicValueFunction1: only significant with INTRINSIC_VALUE__GS_KEYS_COMPARISON
+// - cfpr_pStringIntrinsicValueFunctionHandle1: only significant with
 //   INTRINSIC_VALUE__GS_KEYS_COMPARISON
 // - ... : g-string set(s element for second key (etc.) if any ...
 int GStringsAddIndex(G_STRINGS_HANDLE handle, int gKeyCount,
-  int *na_indexSequenceBufferSize, int key1GStringSetElement, int key1GsKeysComparison,
-  IS_CHAR_FUNCTION cn_gKey1IsNeutralCharFunction, TO_CHAR_FUNCTION cn_gKey1ToCharFunction,
-  P_STRING_INTRINSIC_VALUE_FUNCTION c_gKey1PStringIntrinsicValueFunction,
-  void *cfpr_gKey1PStringIntrinsicValueFunctionHandle, ...);
+  int *na_indexSequenceBufferSize, int gStringSetElement1, int gsKeysComparison1,
+  IS_CHAR_FUNCTION cn_isNeutralCharFunction1, TO_CHAR_FUNCTION cn_toCharFunction1,
+  P_STRING_INTRINSIC_VALUE_FUNCTION c_pStringIntrinsicValueFunction1,
+  void *cfpr_pStringIntrinsicValueFunctionHandle1, ...);
 
 
 
@@ -338,12 +338,12 @@ union BARE_GS_KEY {
 
 // #REF struct-GS_KEY
 struct GS_KEY { //
-  int gsKeysComparison ; // #SEE enum-GS_KEYS_COMPARISON
+  char gsKeysComparison ; // #SEE enum-GS_KEYS_COMPARISON
   union BARE_GS_KEY bare ;// bare g-key 
 }; 
 
-#define UNDEFINED_GS_KEY { UNDEFINED } 
-#define UNDEFINED_GS_KEY_PAR (struct GS_KEY) UNDEFINED_GS_KEY
+#define UNDEFINED_GS_KEY { .gsKeysComparison = (char) UNDEFINED } 
+#define UNDEFINED_GS_KEY_ARGUMENT (struct GS_KEY) UNDEFINED_GS_KEY
 
 // Establish a g-key for string (lexical) comparison
 //
@@ -402,26 +402,21 @@ static inline struct GS_KEY om_GsKey4(void* nr_acolytHandle) {\
 // #REF GStringsIndexRequest <gStringSet>
 // #SEE GreenCollectionIndexRequest@c-ansi/green.h  <<gStringSet>> <keys> 
 // Passed keys :
-// - cfps_gKeys1: (1st criterion) search key(s) value(s) of item (regarding index) ;
+// - cps_gsKeys1: (1st criterion) search key(s) value(s) of item (regarding index) ;
 //   not significant without actual index seek flag (INDEX_SEEK_FLAGS__ANY)
 //   type of comparison (see enum-GS_KEYS_COMPARISON) must correspond to that assigned to index
 //   (see GStringsAddIndex() above) 
 // - ... (variadic parameters) : search key(s) value(s) for other criteria...  
 int GStringsIndexRequest(G_STRINGS_HANDLE cp_handle,
   char* nf_indexRequestAutomaticBuffer, int criterionCount, int indexLabel1,
-  unsigned int indexSeekFlags1, const struct GS_KEY *cps_gKeys1, ...);
-
-
-//struct GS_REQUEST_CRITERION {
-//  struct G_REQUEST_CRITERION criterion;
-//  struct GS_KEY
+  unsigned int indexSeekFlags1, const struct GS_KEY *cps_gsKeys1, ...);
 
 
 // Added value: ensure adding gs key(s) properly to criterion
 // #SEE om_GRequestCriterion  
 static inline struct G_REQUEST_CRITERION om_GRequestCriterionGsKeys(int indexLabel,
   unsigned int indexSeekFlags, const struct GS_KEY* cfps_gsKeys, unsigned int u_criteriaOpFlags) {
-  return om_GRequestCriterion(indexLabel,indexSeekFlags,(union GENERIC_PARAMETER){.cpr_pointer = cfps_gsKeys},
+  return om_GRequestCriterion(indexLabel,indexSeekFlags,(union g_G_KEYS){.cpr_pointer = cfps_gsKeys},
     u_criteriaOpFlags);
 } // om_GRequestCriterionGsKeys
 

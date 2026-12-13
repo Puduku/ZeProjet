@@ -9,6 +9,7 @@
 
 #include <string.h>
 #include <stdarg.h>
+#include <limits.h>
 
 #include "c-ansi/diggy.h"
 #include "c-ansi/testy-diggy.h"
@@ -135,7 +136,7 @@ struct GREEN_COLLECTION {
   GREEN_HANDLER__EQUATE_FUNCTION greenHandlerEquateFunction;
   int n_gKeySize;
   int gRequestCriterionCountMax; // max number of criteria (per request)
-  int gKeyCountMax; // max number of g-keys (for all indexes)
+  char gKeyCountMax; // max number of g-keys (for all indexes)
   void *r_greenHandlerHandle;
 
   char b_automaticIndexesRefresh;
@@ -156,13 +157,13 @@ struct GREEN_COLLECTION {
 
 // typedef GREEN_HANDLER__COMPARE_FUNCTION
 static int NotEnabledCompare(void *cpr_handle, char b_frozen, int indexLabel, int gKeyRank,
-  char *pr_aGreenItemStuff, char *npr_bGreenItemStuff, union GENERIC_PARAMETER cr_bGKeys) {
+  char *pr_aGreenItemStuff, char *npr_bGreenItemStuff, union g_G_KEYS cr_bGKeys) {
   m_RAISE(ANOMALY__SHOULD_NOT_BE_HERE)
 } // NotEnabledCompare
 
 // typedef GREEN_HANDLER__EQUATE_FUNCTION
 static int  NotEnabledEquate(void *cpr_handle,  char b_frozen,
-  int indexLabel, int gKeyRank,  char *pr_aGreenItemStuff, union GENERIC_PARAMETER r_bGKeys) {
+  int indexLabel, int gKeyRank,  char *pr_aGreenItemStuff, union g_G_KEYS r_bGKeys) {
   m_RAISE(ANOMALY__SHOULD_NOT_BE_HERE)
 } // NotEnabledEquate
 
@@ -178,7 +179,7 @@ static int  NotEnabledEquate(void *cpr_handle,  char b_frozen,
 
 // ENTRY_RAW_COMPARE_FUNCTION
 static int GreenCollectionEntryRawCompare (void *r_handle, int indexLabel, int gKeyRank, int aEntry,
-  int n_bEntry, union GENERIC_PARAMETER cr_bGKeys) {
+  int n_bEntry, union g_G_KEYS cr_bGKeys) {
   m_DIGGY_BOLLARD_S()
   GREEN_COLLECTION_HANDLE handle = (GREEN_COLLECTION_HANDLE) r_handle;
 
@@ -195,7 +196,7 @@ static int GreenCollectionEntryRawCompare (void *r_handle, int indexLabel, int g
 
 // ENTRY_RAW_EQUATE_FUNCTION
 static int GreenCollectionEntryRawEquate (void *r_handle, int indexLabel, int gKeyRank, int aEntry,
-  union GENERIC_PARAMETER r_bGKeys) {
+  union g_G_KEYS r_bGKeys) {
   m_DIGGY_BOLLARD_S()
   GREEN_COLLECTION_HANDLE handle = (GREEN_COLLECTION_HANDLE) r_handle;
 
@@ -565,7 +566,10 @@ int GreenCollectionAddIndex (GREEN_COLLECTION_HANDLE handle, int gKeyCount,
   int newIndexLabel = GIndexesAddIndex(handle->h_gIndexesHandle, handle->itemPhysicalCount,
     gKeyCount);
   m_TRACK_IF(newIndexLabel < 0)
-  if (handle->gKeyCountMax < gKeyCount) handle->gKeyCountMax = gKeyCount;
+  if (handle->gKeyCountMax < gKeyCount) { 
+    m_ASSERT(gKeyCount <= CHAR_MAX)
+    handle->gKeyCountMax = gKeyCount;
+  } // if
   if (na_indexSequenceSize != NULL) {
     m_ASSERT(o_GreenCollectionSetIndexSequenceSize(handle) == COMPLETED__OK)
 m_DIGGY_VAR_D(handle->n_indexSequenceSize)
@@ -626,7 +630,7 @@ m_DIGGY_VAR_D(b_lastCriterion)
 // Public function; see description in .h
 int GreenCollectionIndexRequestV(GREEN_COLLECTION_HANDLE cp_handle,
   char* nf_indexSequenceAutomaticBuffer, int criterionCount, int indexLabel1,
-  unsigned int indexSeekFlags1, union GENERIC_PARAMETER cfr_gKeys1, va_list extraCriteria) {
+  unsigned int indexSeekFlags1, union g_G_KEYS cfr_gKeys1, va_list extraCriteria) {
   m_DIGGY_BOLLARD()
 
   m_ASSERT(criterionCount > 0)
@@ -649,7 +653,7 @@ int GreenCollectionIndexRequestV(GREEN_COLLECTION_HANDLE cp_handle,
   int i = 1; for (; i < criterionCount;  i++) {
     switch (GreenCollectionIndexRequestRAddCriterion(cp_handle,nf_indexSequenceAutomaticBuffer,
       om_GRequestCriterion(va_arg(extraCriteria,int), va_arg(extraCriteria,unsigned int),
-      va_arg(extraCriteria,union GENERIC_PARAMETER), va_arg(extraCriteria,unsigned int)),
+      va_arg(extraCriteria,union g_G_KEYS), va_arg(extraCriteria,unsigned int)),
       criterionCount == i+1)) {
     case COMPLETED__OK:
     break; case COMPLETED__BUT:
@@ -663,7 +667,7 @@ int GreenCollectionIndexRequestV(GREEN_COLLECTION_HANDLE cp_handle,
 // Public function; see description in .h
 int GreenCollectionIndexRequest(GREEN_COLLECTION_HANDLE cp_handle,
   char* nf_indexSequenceHeaderAutomaticBuffer, int criterionCount, int indexLabel1,
-  unsigned int indexSeekFlags1, union GENERIC_PARAMETER cfr_gKeys1, ...) {
+  unsigned int indexSeekFlags1, union g_G_KEYS cfr_gKeys1, ...) {
   m_DIGGY_BOLLARD()
 m_DIGGY_VAR_INDEX_SEEK_FLAGS(indexSeekFlags1)
   va_list extraCriteria;

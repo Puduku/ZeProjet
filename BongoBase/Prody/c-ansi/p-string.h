@@ -45,11 +45,11 @@ struct P_STRING { // #REF struct-P_STRING
 // -------------------------
 
 #define TRIVIAL_EMPTY_P_STRING {.string = NULL, .stop = NULL}
-#define TRIVIAL_EMPTY_P_STRING_PAR TRIVIAL_EMPTY_P_STRING
+#define TRIVIAL_EMPTY_P_STRING_ARGUMENT (struct P_STRING) TRIVIAL_EMPTY_P_STRING
 const struct P_STRING p_aTrivialEmptyPString ;
 
 #define UNDEFINED_P_STRING { .string = (const char*)UNDEFINED } 
-#define UNDEFINED_P_STRING_PAR (struct P_STRING) UNDEFINED_P_STRING 
+#define UNDEFINED_P_STRING_ARGUMENT (struct P_STRING) UNDEFINED_P_STRING 
 
 
 // Assign (regular) string portion.

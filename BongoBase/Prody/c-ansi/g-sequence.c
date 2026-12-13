@@ -27,7 +27,7 @@
 // - COMPLETED__OK: Ok (no rectification)
 // - COMPLETED__BUT: criteria op. flags needed rectification
 // - -1: unexpected problem; anomaly is raised
-static inline int g_GRequestCriteriaRectifyOpFlags(struct G_REQUEST_CRITERION *s_meArray,
+static inline int m_GRequestCriteriaRectifyOpFlags(struct G_REQUEST_CRITERION *s_meArray,
   int meCount) { m_DIGGY_BOLLARD()
 
   int completed = COMPLETED__OK; // Not rectified a priori
@@ -116,7 +116,7 @@ static inline int m_GRequestCriteriaAdd(struct G_REQUEST_CRITERION *s_meArray, i
   m_ARRAY_ADD_ITEM(s_meArray, meCountMax, *a_meCount, criterion)
 
   int completed = COMPLETED__OK; // a priori
-  if (b_lastCriterion) m_TRACK_IF((completed = g_GRequestCriteriaRectifyOpFlags(s_meArray, *a_meCount))
+  if (b_lastCriterion) m_TRACK_IF((completed = m_GRequestCriteriaRectifyOpFlags(s_meArray, *a_meCount))
     < 0)
   m_DIGGY_RETURN(completed)
 } // m_GRequestCriteriaAdd
@@ -127,7 +127,7 @@ static inline int m_GRequestCriteriaAdd(struct G_REQUEST_CRITERION *s_meArray, i
 
 struct INDEX_SEQUENCE_HEADER {
   // index entries "blocks":
-  int indexEntryBlockCount2; // between 0 and 2 : 0 => 'disabled' ; >0 -> 'enabled' 
+  char indexEntryBlockCount2; // between 0 and 2 : 0 => 'disabled' ; >0 -> 'enabled' 
   struct INDEX_ENTRY_BLOCK indexEntryBlocks2[2];
   // Fields below are only significant if 'enabled' (indexEntryBlockCount2 > 0) :
   int cv_lastIndexEntry; // last index entry for ALL "blocks"  
@@ -252,7 +252,7 @@ static inline int m_GcEvaluatorDepth(const struct GC_EVALUATOR* ap_me, int minDe
 //   + -1 special value: criterion not evualuated (boost mode)
 //   + >= 0: current criterion adequation ? (true/false)
 // - criteriaOpFlags: current criterion's op. flags (must have been prepared properly: see
-//   g_GRequestCriteriaRectifyOpFlags() above)
+//   m_GRequestCriteriaRectifyOpFlags() above)
 //
 // Changed:
 // - *a_me: updated status of g-criteria evaluator 
@@ -510,7 +510,7 @@ static inline int ml_GIndexesSequenceNextInternal(G_INDEXES_HANDLE handle,
 //   + ANSWER__NO : "A" item and "B" key(s) are NOT similar 
 // - -1: unexpected problem; anomaly is raised
 static int ml_GIndexesSeekEntryEquate(G_INDEXES_HANDLE handle, int indexLabel, int aEntry,
-  unsigned int indexSeekFlags, union GENERIC_PARAMETER r_bGKeys) { m_DIGGY_BOLLARD()
+  unsigned int indexSeekFlags, union g_G_KEYS r_bGKeys) { m_DIGGY_BOLLARD()
   if (indexSeekFlags == INDEX_SEEK_FLAGS__ANY) return ANSWER__YES;
 
   int answer = ANSWER__NO; // a priori

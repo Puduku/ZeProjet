@@ -70,7 +70,7 @@ typedef int (*GREEN_HANDLER__DISENGAGE_FUNCTION) (void *r_handle, char *r_greenI
 // - -1: unexpected problem; anomaly is raised
 typedef int (*GREEN_HANDLER__COMPARE_FUNCTION) (void *cpr_handle,  char b_frozen,
   int indexLabel, int gKeyRank,  char *pr_aGreenItemStuff,  char *npr_bGreenItemStuff,
-  union GENERIC_PARAMETER cr_bGKeys) ;
+  union g_G_KEYS cr_bGKeys) ;
 
 
 // #REF GREEN_HANDLER__EQUATE_FUNCTION <GreenItem> - Custom function definition...
@@ -90,7 +90,7 @@ typedef int (*GREEN_HANDLER__COMPARE_FUNCTION) (void *cpr_handle,  char b_frozen
 //   + ANSWER__NO : "A" item and "B" key(s) are NOT similar 
 // - -1: unexpected problem; anomaly is raised
 typedef int (*GREEN_HANDLER__EQUATE_FUNCTION) (void *cpr_handle,  char b_frozen,
-  int indexLabel, int gKeyRank,  char *pr_aGreenItemStuff, union GENERIC_PARAMETER r_bGKeys) ;
+  int indexLabel, int gKeyRank,  char *pr_aGreenItemStuff, union g_G_KEYS r_bGKeys) ;
 
  
 // Green collections
@@ -363,13 +363,13 @@ m_DEFINE_ENUM_ALIAS_END()
 // - -1: unexpected problem ; anomaly is raised
 int GreenCollectionIndexRequest(GREEN_COLLECTION_HANDLE cp_handle,
   char* nf_indexSequenceAutomaticBuffer, int criterionCount, int indexLabel1,
-  unsigned int indexSeekFlags1, union GENERIC_PARAMETER cfr_gKeys1, ...);
+  unsigned int indexSeekFlags1, union g_G_KEYS cfr_gKeys1, ...);
 
 
 // #SEE GreenCollectionIndexRequest <greenItem> <keys>
 int GreenCollectionIndexRequestV(GREEN_COLLECTION_HANDLE cp_handle,
   char* nf_indexSequenceAutomaticBuffer, int criterionCount, int indexLabel1,
-  unsigned int indexSeekFlags1, union GENERIC_PARAMETER cfr_gKeys1, va_list extraCriteria);
+  unsigned int indexSeekFlags1, union g_G_KEYS cfr_gKeys1, va_list extraCriteria);
 
 
 //

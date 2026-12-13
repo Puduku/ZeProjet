@@ -24,6 +24,11 @@
 // G-Indexes:
 // ---------
 
+#define g_G_KEYS GENERIC_PARAMETER
+#define g_UNDEFINED_G_KEYS UNDEFINED_GENERIC_PARAMETER
+#define g_UNDEFINED_G_KEYS_ARGUMENT UNDEFINED_GENERIC_PARAMETER_ARGUMENT
+
+
 // Index's virtual function to compare an item with a key.
 //
 // Passed:
@@ -40,7 +45,7 @@
 // - GREATER_THAN__COMPARISON:
 // - -1: unexpected problem; anomaly is raised
 typedef int (*ENTRY_RAW_COMPARE_FUNCTION) (void *r_handle, int indexLabel, int gKeyRank,
-  int aEntry, int n_bEntry, union GENERIC_PARAMETER cr_bGKeys) ;
+  int aEntry, int n_bEntry, union g_G_KEYS cr_bGKeys) ;
 
 // Index's virtual function to adequate an item with a key.
 //
@@ -56,7 +61,7 @@ typedef int (*ENTRY_RAW_COMPARE_FUNCTION) (void *r_handle, int indexLabel, int g
 // - ANSWER__NO: 
 // - -1: unexpected problem; anomaly is raised
 typedef int (*ENTRY_RAW_EQUATE_FUNCTION) (void *r_handle, int indexLabel, int gKeyRank,
-  int aEntry, union GENERIC_PARAMETER r_bGKeys);
+  int aEntry, union g_G_KEYS r_bGKeys);
 
 struct G_INDEXES ; // Private!
 typedef struct G_INDEXES* G_INDEXES_HANDLE; // Public handle
@@ -166,7 +171,7 @@ struct INDEX_ENTRY_BLOCK {
 // - RETURNED
 // - -1: anomaly is raised
 int GIndexesBSearch(G_INDEXES_HANDLE handle, int indexLabel, int n_bEntry,
-  union GENERIC_PARAMETER cr_bGKeys, int *an_indexEntry, int *a_top,
+  union g_G_KEYS cr_bGKeys, int *an_indexEntry, int *a_top,
   struct INDEX_ENTRY_BLOCK *cac_indexEntries) ; 
 
 // Passed:
@@ -195,7 +200,7 @@ int o_GIndexesGetItemEntry(G_INDEXES_HANDLE handle, int indexLabel, int indexEnt
 //   + GREATER_THAN__COMPARISON : "A" 'greater than' "B" 
 // - -1: unexpected problem; anomaly is raised
 int GIndexesEntryCompare(G_INDEXES_HANDLE handle, int indexLabel, int aEntry, int n_bEntry,
-  union GENERIC_PARAMETER cr_bGKeys) ;
+  union g_G_KEYS cr_bGKeys) ;
 
 // Adequate an item with a key.
 //
@@ -210,7 +215,7 @@ int GIndexesEntryCompare(G_INDEXES_HANDLE handle, int indexLabel, int aEntry, in
 // - ANSWER__NO: 
 // - -1: unexpected problem; anomaly is raised
 int GIndexesEntryEquate(G_INDEXES_HANDLE handle, int indexLabel, int aEntry,
-  union GENERIC_PARAMETER r_bGKeys) ;
+  union g_G_KEYS r_bGKeys) ;
 
 
 // Ret:

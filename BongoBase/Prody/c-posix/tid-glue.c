@@ -35,7 +35,7 @@ struct TID_GLUE {
 
 // #see GREEN_HANDLER__COMPARE_FUNCTION @ c-ansi/green.h
 static int TidGlueCompare (void *cpr_handle, char b_frozen, int indexLabel, int keyRank,
-  char *pr_aGreenItemStuff, char *npr_bGreenItemStuff, union GENERIC_PARAMETER cr_bKeys) {
+  char *pr_aGreenItemStuff, char *npr_bGreenItemStuff, union g_G_KEYS cr_bKeys) {
   m_ASSERT(keyRank == 0)
 
   tid_t aKeyTid = ((PTHREAD_VS_TID_STUFF) pr_aGreenItemStuff)->tid;
@@ -117,7 +117,7 @@ int TidGlueSelfPthread2Tid (TID_GLUE_HANDLE handle, tid_t *a_tid) {
 
     *a_tid = gettid() ;
     m_ASSERT(GreenCollectionIndexRequest(handle->ch_pthreadVsTidCollectionHandle,NULL,1,
-      INDEX_LABEL0, INDEX_SEEK_FLAGS__EQUAL, (union GENERIC_PARAMETER){.c_integer = *a_tid}) == COMPLETED__OK)
+      INDEX_LABEL0, INDEX_SEEK_FLAGS__EQUAL, (union g_G_KEYS){.c_integer = *a_tid}) == COMPLETED__OK)
     switch (GreenCollectionIndexFetch(handle->ch_pthreadVsTidCollectionHandle, NULL,
       INDEX_FETCH_FLAGS__FETCH, (char **)&t_pthreadVsTidStuff, NULL)) {
     case RESULT__FOUND:
@@ -149,7 +149,7 @@ int TidGlueTid2Pthread (TID_GLUE_HANDLE handle, tid_t tid, pthread_t *ac_pthread
   if (handle->b_portable) {
     PTHREAD_VS_TID_STUFF t_pthreadVsTidStuff = (PTHREAD_VS_TID_STUFF) UNDEFINED;
     m_ASSERT(GreenCollectionIndexRequest(handle->ch_pthreadVsTidCollectionHandle,NULL,1,
-      INDEX_LABEL0,INDEX_SEEK_FLAGS__EQUAL, (union GENERIC_PARAMETER){.c_integer = tid}) == COMPLETED__OK)
+      INDEX_LABEL0,INDEX_SEEK_FLAGS__EQUAL, (union g_G_KEYS){.c_integer = tid}) == COMPLETED__OK)
     result = GreenCollectionIndexFetch(handle->ch_pthreadVsTidCollectionHandle, NULL,
       INDEX_FETCH_FLAGS__READ_ONLY,(char**)&t_pthreadVsTidStuff, NULL);
     switch (result) {

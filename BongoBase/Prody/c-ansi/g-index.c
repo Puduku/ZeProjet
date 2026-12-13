@@ -37,7 +37,7 @@ int diggyGIndexDumpMax = 0; // TODO: ag virer...
 //   + GREATER_THAN__COMPARISON : "A" 'greater than' "B" 
 // - -1: unexpected problem; anomaly is raised
 typedef int (*ENTRY_COMPARE_FUNCTION) (void *r_handle, int indexLabel, int aEntry, int n_bEntry,
-  union GENERIC_PARAMETER cr_bGKeys) ;
+  union g_G_KEYS cr_bGKeys) ;
 
 struct G_INDEX {
   int *hsc_array; // - Physical size given by global instance's itemPhysicalCount
@@ -158,7 +158,7 @@ static inline int m_GIndexResize(struct G_INDEX* a_me, int newItemPhysicalCount)
 //   + GREATER_THAN__COMPARISON : "A" 'greater than' "B" 
 // - -1: anomaly is raised
 static int GIndexCompare(struct G_INDEX* a_me, int aIndexEntry, int n_bEntry,
-  union GENERIC_PARAMETER cr_bGKeys) {
+  union g_G_KEYS cr_bGKeys) {
   m_DIGGY_BOLLARD_S()
   int comparison = UNDEFINED;
   int aEntry = a_me->hsc_array[aIndexEntry];
@@ -189,7 +189,7 @@ static int GIndexCompare(struct G_INDEX* a_me, int aIndexEntry, int n_bEntry,
 // Ret:
 // - RETURNED
 // - -1: anomaly is raised
-static int GIndexBSearch(struct G_INDEX *a_me, int n_bEntry, union GENERIC_PARAMETER cr_bGKeys,
+static int GIndexBSearch(struct G_INDEX *a_me, int n_bEntry, union g_G_KEYS cr_bGKeys,
   int *an_indexEntry, int *a_top, struct INDEX_ENTRY_BLOCK *cac_indexEntries) { m_DIGGY_BOLLARD_S()
   int comparison = UNDEFINED;
   int i = UNDEFINED;
@@ -258,7 +258,7 @@ if (diggyGIndexDumpMax > 0) {
 
   int j = 1; for (; j < a_me->count; j++) {
     m_TRACK_IF((comparison = GIndexCompare(a_me, j, a_me->hsc_array[j-1],
-      UNDEFINED_GENERIC_ARGUMENT)) < 0)
+      g_UNDEFINED_G_KEYS_ARGUMENT)) < 0)
     if (comparison != GREATER_THAN__COMPARISON) {
       m_ASSERT(comparison != EQUAL_TO__COMPARISON)
       break;
@@ -343,7 +343,7 @@ int GIndexesCreateInstance(G_INDEXES_HANDLE *azh_handle,
 
 // See ENTRY_COMPARE_FUNCTION
 static int GIndexesEntryCompareInternal (void *r_handle, int indexLabel, int aEntry, int n_bEntry,
-  union GENERIC_PARAMETER cr_bGKeys) { m_DIGGY_BOLLARD_S()
+  union g_G_KEYS cr_bGKeys) { m_DIGGY_BOLLARD_S()
   G_INDEXES_HANDLE handle = (G_INDEXES_HANDLE)r_handle;  
   int comparison = UNDEFINED;
   m_ASSERT(indexLabel < handle->indexCount) 
@@ -393,7 +393,7 @@ int GIndexesAdd(G_INDEXES_HANDLE handle, int entry) { m_DIGGY_BOLLARD()
   int i = 0;
   struct G_INDEX *s_index = handle->vnhs_indexes;
   for ( ; i < handle->indexCount ; i ++, s_index++) {
-    m_TRACK_IF(GIndexBSearch(s_index, entry, UNDEFINED_GENERIC_ARGUMENT, &n_indexEntry, &top,
+    m_TRACK_IF(GIndexBSearch(s_index, entry, g_UNDEFINED_G_KEYS_ARGUMENT, &n_indexEntry, &top,
       (struct INDEX_ENTRY_BLOCK*)UNDEFINED) != RETURNED)
     if (n_indexEntry == -1) {
       om_GIndexAdd(s_index,top,entry);
@@ -408,7 +408,7 @@ int GIndexesRemove(G_INDEXES_HANDLE handle, int entry) { m_DIGGY_BOLLARD()
   int i = 0;
   struct G_INDEX *s_index = handle->vnhs_indexes;
   for ( ; i < handle->indexCount ; i ++, s_index++) {
-    m_TRACK_IF(GIndexBSearch(s_index, entry,UNDEFINED_GENERIC_ARGUMENT,&n_indexEntry,&top,
+    m_TRACK_IF(GIndexBSearch(s_index, entry,g_UNDEFINED_G_KEYS_ARGUMENT,&n_indexEntry,&top,
       (struct INDEX_ENTRY_BLOCK*)UNDEFINED) != RETURNED)
     if (n_indexEntry >= 0) {
       om_GIndexRemove(s_index,n_indexEntry);
@@ -426,7 +426,7 @@ m_ASSERT(handle->vnhs_indexes != NULL)
 
 // Public function; see .h
 int GIndexesBSearch(G_INDEXES_HANDLE handle, int indexLabel, int n_bEntry,
-  union GENERIC_PARAMETER cr_bGKeys, int *an_indexEntry, int *a_top,
+  union g_G_KEYS cr_bGKeys, int *an_indexEntry, int *a_top,
   struct INDEX_ENTRY_BLOCK *cac_indexEntries) { m_DIGGY_BOLLARD()
   m_DIGGY_RETURN(GIndexBSearch(handle->vnhs_indexes + indexLabel,n_bEntry,cr_bGKeys,
     an_indexEntry, a_top, cac_indexEntries))
@@ -440,13 +440,13 @@ int o_GIndexesGetItemEntry(G_INDEXES_HANDLE handle, int indexLabel, int indexEnt
 
 // Public function; see .h
 int GIndexesEntryCompare(G_INDEXES_HANDLE handle, int indexLabel, int aEntry, int n_bEntry,
-  union GENERIC_PARAMETER cr_bGKeys) { m_DIGGY_BOLLARD()
+  union g_G_KEYS cr_bGKeys) { m_DIGGY_BOLLARD()
   m_DIGGY_RETURN(GIndexesEntryCompareInternal(handle,indexLabel,aEntry,n_bEntry,cr_bGKeys)) 
 } // GIndexesEntryCompare
 
 // Public function; see .h
 int GIndexesEntryEquate(G_INDEXES_HANDLE handle, int indexLabel, int aEntry,
-  union GENERIC_PARAMETER r_bGKeys) {
+  union g_G_KEYS r_bGKeys) {
   m_DIGGY_BOLLARD()
   int answer = UNDEFINED;
   m_ASSERT(indexLabel < handle->indexCount) 

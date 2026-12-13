@@ -88,7 +88,7 @@ m_DEFINE_ENUM_ALIAS_END()
 struct G_REQUEST_CRITERION {
   int indexLabel;
   unsigned int indexSeekFlags;
-  union GENERIC_PARAMETER cfr_gKeys; // Only significant with Key-based seek flag(s)
+  union g_G_KEYS cfr_gKeys; // Only significant with Key-based seek flag(s)
   unsigned int criteriaOpFlags;
 } ;
 
@@ -104,7 +104,7 @@ struct G_REQUEST_CRITERION {
 // Returned:
 // - request criterion
 static inline struct G_REQUEST_CRITERION om_GRequestCriterion(int indexLabel,
-  unsigned int indexSeekFlags, union GENERIC_PARAMETER cfr_gKeys, unsigned int criteriaOpFlags) {
+  unsigned int indexSeekFlags, union g_G_KEYS cfr_gKeys, unsigned int criteriaOpFlags) {
   struct G_REQUEST_CRITERION me = { .indexLabel = indexLabel,
     .indexSeekFlags = indexSeekFlags, .cfr_gKeys = cfr_gKeys, .criteriaOpFlags = criteriaOpFlags };
   return me;

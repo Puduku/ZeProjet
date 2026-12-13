@@ -468,7 +468,7 @@ static inline int ml_BlotexlibExecutorParseRValueBlottabOps(
 
   m_PREPARE_ABANDON(a_sequence, "<int blottab ops> | <str blottab ops>") 
   m_TRACK_IF(BlotexlibExecutorSetBlotexValue(handle,ac_blotexValue, b_INT_VALUE,TRUE__BLOTVAL0,
-    UNDEFINED_P_STRING_PAR,(char)UNDEFINED) != RETURNED) // a priori
+    UNDEFINED_P_STRING_ARGUMENT,(char)UNDEFINED) != RETURNED) // a priori
 
   int n_indexFetchFlags = -1; // a priori 
 
@@ -501,7 +501,7 @@ m_ASSERT(cnb_strValue != -1)
   
   if (n_indexFetchFlags < 0) {
     m_TRACK_IF(BlotexlibExecutorSetBlotexValue(handle,ac_blotexValue, b_INT_VALUE,TRUE__BLOTVAL0,
-      UNDEFINED_P_STRING_PAR,(char)UNDEFINED) != RETURNED)
+      UNDEFINED_P_STRING_ARGUMENT,(char)UNDEFINED) != RETURNED)
   } else {
     g_G_STRING_SET_STUFF ct_blotsetStuff = (g_G_STRING_SET_STUFF)UNDEFINED;
     int c_entry = UNDEFINED;
@@ -514,7 +514,7 @@ m_DIGGY_VAR_INDEX_FETCH_FLAGS(n_indexFetchFlags)
 m_DIGGY_VAR_D(cnb_strValue)
       if (cnb_strValue == -1) { // No blottab read/set op
         m_TRACK_IF(BlotexlibExecutorSetBlotexValue(handle,ac_blotexValue,b_INT_VALUE,TRUE__BLOTVAL0,
-          UNDEFINED_P_STRING_PAR,(char)UNDEFINED) != RETURNED)
+          UNDEFINED_P_STRING_ARGUMENT,(char)UNDEFINED) != RETURNED)
       } else {
         m_TRACK_IF(BlotexlibExecutorSetBlotexValue(handle,ac_blotexValue,cnb_strValue,
           ct_blotsetStuff[cc_element].acolyt.cen_value,ct_blotsetStuff[cc_element].cv_pString,
@@ -523,7 +523,7 @@ m_DIGGY_VAR_D(cnb_strValue)
 
     break; case RESULT__NOT_FOUND:
       m_TRACK_IF(BlotexlibExecutorSetBlotexValue(handle,ac_blotexValue,b_INT_VALUE,FALSE__BLOTVAL,
-        UNDEFINED_P_STRING_PAR,(char)UNDEFINED) != RETURNED)
+        UNDEFINED_P_STRING_ARGUMENT,(char)UNDEFINED) != RETURNED)
     break; default: m_TRACK()
     } // switch
   } // if
@@ -552,7 +552,8 @@ static inline int ml_BlotexlibExecutorParseRValueBlottabSpot(
       t_blotsetStuff[element].cv_pString,b_FUGACIOUS_STR) != RETURNED)
   } else {
     m_TRACK_IF(BlotexlibExecutorSetBlotexValue(handle,ac_blotexValue, b_INT_VALUE,
-      t_blotsetStuff[element].acolyt.cen_value,UNDEFINED_P_STRING_PAR, (char)UNDEFINED) != RETURNED)
+      t_blotsetStuff[element].acolyt.cen_value,UNDEFINED_P_STRING_ARGUMENT, (char)UNDEFINED) !=
+      RETURNED)
   } // if
 
   m_DIGGY_RETURN(ANSWER__YES) 

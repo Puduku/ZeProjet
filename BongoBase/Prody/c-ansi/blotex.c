@@ -329,7 +329,7 @@ m_DIGGY_VAR_P_STRING(*a_sequence)
   m_CHECK_ABANDON(DelimitBlotregRequest(a_sequence,NULL,&subSequence,nc_abandonmentInfo))
   struct BLOTEX_VALUE blotexValue = UNDEFINED_BLOTEX_VALUE ; 
   struct G_REQUEST_CRITERION c_criterion = { UNDEFINED } ; // Only significant if parsing OK
-  struct GS_KEY c_gsKey = { UNDEFINED } ;
+  struct GS_KEY c_gsKey = UNDEFINED_GS_KEY ;
   m_TRACK_IF(g_BlotregIndexRequestRNew(blotregHandle,NULL) != RETURNED) 
   char b_emptySubSequence = (char)UNDEFINED;
   do {

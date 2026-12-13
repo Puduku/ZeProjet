@@ -160,7 +160,7 @@ static void o_BlotfuncKeyName(struct BLOTFUNC_KEY_NAME *a_blotfuncKeyName, const
 
 // GREEN_HANDLER__COMPARE_FUNCTION
 static int BlotfuncsHandlerCompare (void *cpr_handle,  char b_frozen, int indexLabel,  int keyRank,
-  char *pr_aGreenItemStuff,  char *npr_bGreenItemStuff, union GENERIC_PARAMETER cr_bGKeys) {
+  char *pr_aGreenItemStuff,  char *npr_bGreenItemStuff, union g_G_KEYS cr_bGKeys) {
   //m_DIGGY_BOLLARD_S()
   struct BLOTFUNCS_HANDLER *p_handle = (struct BLOTFUNCS_HANDLER *)cpr_handle; // protected
     // instance (safe for freeze) 
@@ -395,7 +395,7 @@ m_DIGGY_VAR_P_STRING(blotfuncKeyName.name)
   BLOTFUNC_ENTRY_STUFF blotfuncEntryStuff = (BLOTFUNC_ENTRY_STUFF)UNDEFINED;
   switch(GreenCollectionIndexRequest(p_handle->ch_blotfuncsHandle,
     blotfuncsIndexRequestBuffer, 1, INDEX_LABEL0, INDEX_SEEK_FLAGS__EQUAL,
-    (union GENERIC_PARAMETER){.cr_pointer = &blotfuncKeyName})) {
+    (union g_G_KEYS){.cr_pointer = &blotfuncKeyName})) {
   case COMPLETED__OK:
   break; case COMPLETED__BUT:
     m_RAISE(ANOMALY__UNEXPECTED_CASE)

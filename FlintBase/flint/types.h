@@ -52,10 +52,10 @@ m_CT_ASSERT(sizeof(GENERIC_INTEGER)==sizeof(void *))
 // The simple, safe, ansi-c compatible, solution for handling generic arguments:
 // (Our FIGHT: do all our best to remove AVOIDABLE castings in the code) 
 union GENERIC_PARAMETER {
-  // ONLY cases your are "allowed" to cast to proper pointer "type" 
+  // ONLY cases your are "allowed" to force casting to proper pointer "type" 
   void *cr_pointer;
   const void *cpr_pointer;
-  // You are supposed NEVER casting these data types:
+  // You are supposed NEVER force casting these data types:
   char *c_pointer;
   const char *cp_pointer;
   GENERIC_INTEGER c_integer;
@@ -63,10 +63,8 @@ union GENERIC_PARAMETER {
   double c_real;
 } ;
 
-#define UNDEFINED_GENERIC_ARGUMENT (union GENERIC_PARAMETER){.c_natural = UNDEFINED}
-
-//TODO:AJOUTER PRINCIPE: tout faire pour eviter de caster
-//TODO: dans p-string: les macros UNDEFINED_PAR => UNDEFINED_ARGUMENT
+#define UNDEFINED_GENERIC_PARAMETER {.c_natural = UNDEFINED}
+#define UNDEFINED_GENERIC_PARAMETER_ARGUMENT (union GENERIC_PARAMETER) UNDEFINED_GENERIC_PARAMETER
 
 
 
