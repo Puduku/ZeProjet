@@ -84,11 +84,15 @@ m_DEFINE_ENUM_ALIAS_END()
 
 #if __C_ANSI_G_SEQUENCE_H_INCLUDED__ == 0
 
+// #REF G_KEYS_LIFESPAN In order not to have handling lifespan of g-keys structure pointed
+// by non-plain g-keys (that is, when the g-key value is a pointer rather than a integer (or float)
+// value, the module support automatic copy of g-keys structure in dedicated "sequence buffer"
+
 // May or may be NOT index-based selection:
 struct G_REQUEST_CRITERION {
   int indexLabel;
   unsigned int indexSeekFlags;
-  union g_G_KEYS cfr_gKeys; // Only significant with Key-based seek flag(s)
+  union g_G_KEYS cfr_gKeys; // Only significant with Key-based seek flag(s) #SEE G_KEYS_LIFESPAN
   unsigned int criteriaOpFlags;
 } ;
 
@@ -98,7 +102,7 @@ struct G_REQUEST_CRITERION {
 // Passed:
 // - indexLabel:
 // - indexSeekFlags:
-// - cfr_gKeys: only significant with Key-based seek flag(s) 
+// - cfr_gKeys: only significant with Key-based seek flag(s) #SEE G_KEYS_LIFESPAN
 // - criteriaOpFlags:
 //
 // Returned:
