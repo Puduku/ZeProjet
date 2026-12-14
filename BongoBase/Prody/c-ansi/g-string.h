@@ -345,26 +345,24 @@ struct GS_KEY { //
 #define UNDEFINED_GS_KEY { .gsKeysComparison = (char) UNDEFINED } 
 #define UNDEFINED_GS_KEY_ARGUMENT (struct GS_KEY) UNDEFINED_GS_KEY
 
-// Establish a g-key for string (lexical) comparison
+// Establish a gs-key for string (lexical) comparison
 //
 // Passed:
 // - p_pString:
 //
-// Ret:
-// - g-key
+// Ret: gs-key
 static inline struct GS_KEY om_GsKey(const struct P_STRING p_pString) {\
   struct GS_KEY me = { .gsKeysComparison = P_STRING__GS_KEYS_COMPARISON,
     .bare.cp_pString = p_pString }; 
   return me;
 } // om_GsKey 
 
-// Establish a g-key for 'intrinsic (generic) values' comparison
+// Establish a gs-key for 'intrinsic (generic) values' comparison
 //
 // Passed:
 // - en_intrinsicValue:
 //
-// Ret:
-// - g-key
+// Ret: gs-key
 static inline struct GS_KEY om_GsKey2(GENERIC_INTEGER en_intrinsicValue) {\
   struct GS_KEY me = { .gsKeysComparison = INTRINSIC_VALUE__GS_KEYS_COMPARISON,
     .bare.cen_intrinsicValue = en_intrinsicValue }; 
@@ -372,36 +370,37 @@ static inline struct GS_KEY om_GsKey2(GENERIC_INTEGER en_intrinsicValue) {\
 } // om_GsKey2 
 
 
-// Establish a g-key for 'acolyt (generic) values' comparison
+// Establish a gs-key for 'acolyt (generic) values' comparison
 //
 // Passed:
 // - uen_acolytValue:
 //
-// Ret:
-// - g-key
+// Ret: gs-key
 static inline struct GS_KEY om_GsKey3(GENERIC_INTEGER en_acolytValue) {\
   struct GS_KEY me = { .gsKeysComparison = ACOLYT_VALUE__GS_KEYS_COMPARISON,
     .bare.cen_acolytValue = en_acolytValue }; 
   return me;
 } // om_GsKey3
 
-// Establish a g-key for 'acolyt handles' comparison
+// Establish a gs-key for 'acolyt handles' comparison
 //
 // Passed:
 // - unr_acolytHandle:
 //
-// Ret:
-// - g-key
+// Ret: gs-key
 static inline struct GS_KEY om_GsKey4(void* nr_acolytHandle) {\
   struct GS_KEY me = { .gsKeysComparison = ACOLYT_HANDLE__GS_KEYS_COMPARISON,
     .bare.cnr_acolytHandle = nr_acolytHandle }; 
   return me;
 } // om_GsKey4
 
+// #REF GS_KEYS_LIFESPAN  f_ indicator: Ensure the
+// referenced bare strings of correponding p-string comparison-based gs-keys remain valid
+// during collection fetching.
 
 // #REF GStringsIndexRequest <gStringSet>
 // #SEE GreenCollectionIndexRequest@c-ansi/green.h  <<gStringSet>> <keys> 
-// Passed keys :
+// Passed keys : #SEE GS_KEYS_LIFESPAN
 // - cps_gsKeys1: (1st criterion) search key(s) value(s) of item (regarding index) ;
 //   not significant without actual index seek flag (INDEX_SEEK_FLAGS__ANY)
 //   type of comparison (see enum-GS_KEYS_COMPARISON) must correspond to that assigned to index
@@ -409,16 +408,23 @@ static inline struct GS_KEY om_GsKey4(void* nr_acolytHandle) {\
 // - ... (variadic parameters) : search key(s) value(s) for other criteria...  
 int GStringsIndexRequest(G_STRINGS_HANDLE cp_handle,
   char* nf_indexRequestAutomaticBuffer, int criterionCount, int indexLabel1,
-  unsigned int indexSeekFlags1, const struct GS_KEY *cps_gsKeys1, ...);
+  unsigned int indexSeekFlags1, const struct GS_KEY *cfps_gsKeys1, ...);
 
 
-// Added value: ensure adding gs key(s) properly to criterion
-// #SEE om_GRequestCriterion  
-static inline struct G_REQUEST_CRITERION om_GRequestCriterionGsKeys(int indexLabel,
-  unsigned int indexSeekFlags, const struct GS_KEY* cfps_gsKeys, unsigned int u_criteriaOpFlags) {
+// Construct a valid, gs-key-based, g-request criterion 
+// 
+// Passed:
+// - indexLabel:
+// - indexSeekFlags:
+// - cfps_gsKeys:  only significant with Key-based seek flag(s). #SEE GS_KEYS_LIFESPAN 
+// - criteriaOpFlags:
+//
+// Ret: g-request criterion
+static inline struct G_REQUEST_CRITERION oml_GRequestCriterionGsKeys(int indexLabel,
+  unsigned int indexSeekFlags, const struct GS_KEY* cfps_gsKeys, unsigned int criteriaOpFlags) {
   return om_GRequestCriterion(indexLabel,indexSeekFlags,(union g_G_KEYS){.cpr_pointer = cfps_gsKeys},
-    u_criteriaOpFlags);
-} // om_GRequestCriterionGsKeys
+    criteriaOpFlags);
+} // oml_GRequestCriterionGsKeys
 
 
 //
