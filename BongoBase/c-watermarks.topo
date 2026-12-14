@@ -178,7 +178,9 @@ z_ / x_ indicators: "creation" / "destruction" (go along with the 'h_' indicator
     handle is no more "usable" after "instance destruction" function return - the handle must
     "vanish" synchronously with the resource.
 
-Arbitrary indicator precedence:
-bu_ ml_ mo_ mu_ ob_ xh_ zh_
+Arbitrary indicator precedence. When you have no clear idea on the precedence to apply between two 
+indicators, respect the following (arbitrary) convention:
+
+bu_ ml_ mu_ ob_ ol_ om_ xh_ zh_
 
 #endif
