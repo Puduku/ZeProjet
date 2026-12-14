@@ -356,7 +356,7 @@ m_DIGGY_VAR_P_STRING(subSequence)
 //      n_indexSeekFlags,c_gsKey, UNDEFINED_GS_KEY_PAR, criteriaOpFlags) < 0) 
     b_emptySubSequence = ob_EmptySequence(&subSequence);
     switch (GStringsIndexRequestRAddCriterion(blottabHandle->h_tableHandle,(char*)NULL,
-      om_GRequestCriterionGsKeys(tableIndexLabel,n_indexSeekFlags,&c_gsKey,
+      oml_GRequestCriterionGsKeys(tableIndexLabel,n_indexSeekFlags,&c_gsKey,
       criteriaOpFlags),b_emptySubSequence)) {
     case COMPLETED__OK:
     break ; case COMPLETED__BUT: // Request rectified

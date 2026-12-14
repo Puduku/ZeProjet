@@ -188,8 +188,8 @@ int IndexSequenceAddCriterion(char *me, int criterionCountMax, int n_gKeySize, i
     b_FLAGS_OFF(criterion.indexSeekFlags,INDEX_SEEK_FLAGS__ANY)) {
     char *gKeysPtr = o_IndexSequenceGetExtraGKeysArray(me,criterionCountMax) + n_gKeySize *
       gKeyCountMax * (meHeaderPtr->i_criterionCount-1);
-    memcpy(gKeysPtr,criterion.cfr_gKeys.cp_pointer, n_gKeySize * gKeyCountMax);
-    criterion.cfr_gKeys.c_pointer = gKeysPtr;
+    memcpy(gKeysPtr,criterion.cr_gKeys.cp_pointer, n_gKeySize * gKeyCountMax);
+    criterion.cr_gKeys.c_pointer = gKeysPtr;
   } // if
 
   int completed = m_GRequestCriteriaAdd(o_IndexSequenceGetGRequestCriteria(me),
@@ -368,7 +368,7 @@ m_DIGGY_VAR_INDEX_SEEK_FLAGS(ap_1stGRequestCriterion->indexSeekFlags)
       struct INDEX_ENTRY_BLOCK c_indexEntries; // UNDEFINED
 //m_DIGGY_VAR_P(ap_1stGRequestCriterion->cfr_gKeys)
       m_TRACK_IF(GIndexesBSearch(handle,ap_1stGRequestCriterion->indexLabel, -1,
-        ap_1stGRequestCriterion->cfr_gKeys, &n_indexEntry,&top, &c_indexEntries) != RETURNED);
+        ap_1stGRequestCriterion->cr_gKeys, &n_indexEntry,&top, &c_indexEntries) != RETURNED);
       switch (ap_1stGRequestCriterion->indexSeekFlags) {
       case INDEX_SEEK_FLAGS__EQUAL:
         if (n_indexEntry != -1) {
@@ -567,7 +567,7 @@ int l_GIndexesSequenceNext(G_INDEXES_HANDLE handle,char *indexSequence, char b_d
             int answer = UNDEFINED;
             m_TRACK_IF((answer = ml_GIndexesSeekEntryEquate(handle,
               p_gRequestCriterionPtr->indexLabel,*an_entry,
-              p_gRequestCriterionPtr->indexSeekFlags, p_gRequestCriterionPtr->cfr_gKeys)) < 0)
+              p_gRequestCriterionPtr->indexSeekFlags, p_gRequestCriterionPtr->cr_gKeys)) < 0)
             nb_passed = (answer == ANSWER__YES);
           } // if
         } // if

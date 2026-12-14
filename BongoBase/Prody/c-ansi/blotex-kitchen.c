@@ -434,7 +434,7 @@ int ParseBlotregRequestAtomEnd(struct P_STRING *a_sequence, int as, int indexSee
   int criteriaOpFlags = UNDEFINED;
   m_TRACK_IF(ParseLogical2Op(a_sequence, &criteriaOpFlags) != RETURNED)
 
-  *ac_criterion = om_GRequestCriterionGsKeys(blotregIndexLabel,indexSeekFlags,acf_gsKey,
+  *ac_criterion = oml_GRequestCriterionGsKeys(blotregIndexLabel,indexSeekFlags,acf_gsKey,
     criteriaOpFlags);
 
   m_DIGGY_RETURN(ANSWER__YES)
