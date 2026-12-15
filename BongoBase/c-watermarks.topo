@@ -150,6 +150,9 @@ r_ indicator "raw" : in generic programming context - virtual functions, etc., t
     + r indicator disappears in the specific parameter
     + specific indicators may be placed at the right of the generic indicators in the specific
       parameter
+   TODO: clarification : r_ applied to pointers :
+    - only applicable to void* pointers (in particular , not applicable to char* pointers-
+    - pointer casting (to other pointer type) only applicable with r_ pointers
 
 s_ indicator: see a_ indicator
 
