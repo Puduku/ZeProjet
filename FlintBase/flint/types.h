@@ -71,6 +71,7 @@ union GENERIC_PARAMETER {
 // 3. Safe casts
 // -------------
 
+// TODO: A virer!! mieux vaut utiliser une union const / non-const
 // "Safe" assignation between pointers (seen as "data addresses") requiring a "cast" operation,
 // due to type mismatch with 'const' qualifier. That is, this macro allows only assignation of a
 // "read only" pointer into a "read and write" one, given the ONLY difference between the two

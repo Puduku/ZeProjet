@@ -28,7 +28,7 @@ int diggyGIndexDumpMax = 0; // TODO: ag virer...
 // - indexLabel:
 // - aEntry: entry for "A"
 // - n_bEntry: >= 0 => entry for "B"
-// - cr_bGKeys: raw key(s) for "B" when entry for "B" not provided
+// - c_bGKeys: raw key(s) for "B" when entry for "B" not provided
 //
 // Ret: 
 // - >=0: "comparison" between :"A" and "B" with that key component... 
@@ -37,7 +37,7 @@ int diggyGIndexDumpMax = 0; // TODO: ag virer...
 //   + GREATER_THAN__COMPARISON : "A" 'greater than' "B" 
 // - -1: unexpected problem; anomaly is raised
 typedef int (*ENTRY_COMPARE_FUNCTION) (void *r_handle, int indexLabel, int aEntry, int n_bEntry,
-  union g_G_KEYS cr_bGKeys) ;
+  union g_G_KEYS c_bGKeys) ;
 
 struct G_INDEX {
   int *hsc_array; // - Physical size given by global instance's itemPhysicalCount
@@ -149,7 +149,7 @@ static inline int m_GIndexResize(struct G_INDEX* a_me, int newItemPhysicalCount)
 // - a_me:
 // - aIndexEntry: entry in index for "A"
 // - n_bEntry: >= 0 => entry in index for "B"
-// - cr_bGKeys: raw key(s) for "B" when entry for "B" not provided
+// - c_bGKeys: raw key(s) for "B" when entry for "B" not provided
 //
 // Ret:
 // - >= 0: "A - B" comparison between key of index' entry and passed key
@@ -158,13 +158,13 @@ static inline int m_GIndexResize(struct G_INDEX* a_me, int newItemPhysicalCount)
 //   + GREATER_THAN__COMPARISON : "A" 'greater than' "B" 
 // - -1: anomaly is raised
 static int GIndexCompare(struct G_INDEX* a_me, int aIndexEntry, int n_bEntry,
-  union g_G_KEYS cr_bGKeys) {
+  union g_G_KEYS c_bGKeys) {
   m_DIGGY_BOLLARD_S()
   int comparison = UNDEFINED;
   int aEntry = a_me->hsc_array[aIndexEntry];
-//m_DIGGY_VAR_P(cr_bGKeys)
+//m_DIGGY_VAR_P(c_bGKeys)
     m_TRACK_IF((comparison = a_me->entryCompareFunction(a_me->r_entryCompareFunctionHandle,
-      a_me->indexLabel, aEntry, n_bEntry,cr_bGKeys)) < 0)
+      a_me->indexLabel, aEntry, n_bEntry,c_bGKeys)) < 0)
   if (comparison == EQUAL_TO__COMPARISON && n_bEntry != -1)  comparison = 
     DIFFERENCE_2_COMPARISON(aEntry - n_bEntry) ;
   m_DIGGY_RETURN(comparison)
@@ -175,7 +175,7 @@ static int GIndexCompare(struct G_INDEX* a_me, int aIndexEntry, int n_bEntry,
 // Passed:
 // - a_me: index to use
 // - n_bEntry: >= 0 => entry in index for "B"
-// - cr_bGKeys: raw key(s) for "B" when entry for "B" not provided
+// - c_bGKeys: raw key(s) for "B" when entry for "B" not provided
 // - cac_indexEntries: only significant if entry in index is specified for "B". 
 //
 // Modified:
@@ -189,7 +189,7 @@ static int GIndexCompare(struct G_INDEX* a_me, int aIndexEntry, int n_bEntry,
 // Ret:
 // - RETURNED
 // - -1: anomaly is raised
-static int GIndexBSearch(struct G_INDEX *a_me, int n_bEntry, union g_G_KEYS cr_bGKeys,
+static int GIndexBSearch(struct G_INDEX *a_me, int n_bEntry, union g_G_KEYS c_bGKeys,
   int *an_indexEntry, int *a_top, struct INDEX_ENTRY_BLOCK *cac_indexEntries) { m_DIGGY_BOLLARD_S()
   int comparison = UNDEFINED;
   int i = UNDEFINED;
@@ -200,8 +200,8 @@ static int GIndexBSearch(struct G_INDEX *a_me, int n_bEntry, union g_G_KEYS cr_b
   *an_indexEntry = -1;
   while (top - bottom > 1) {
     i =  (top + bottom) >> 1 ;
-//m_DIGGY_VAR_P(cr_bGKeys)
-    m_TRACK_IF((comparison = GIndexCompare(a_me, i,n_bEntry,cr_bGKeys)) < 0)
+//m_DIGGY_VAR_P(c_bGKeys)
+    m_TRACK_IF((comparison = GIndexCompare(a_me, i,n_bEntry,c_bGKeys)) < 0)
     switch (comparison) {
     case GREATER_THAN__COMPARISON:
       top = i ;
@@ -217,7 +217,7 @@ static int GIndexBSearch(struct G_INDEX *a_me, int n_bEntry, union g_G_KEYS cr_b
   *a_top = top;
   if (*an_indexEntry >= 0 && n_bEntry < 0) {
     for (i = *an_indexEntry-1 ; i >= 0 ; i--) {
-      m_TRACK_IF((comparison = GIndexCompare(a_me, i,-1,cr_bGKeys)) < 0)
+      m_TRACK_IF((comparison = GIndexCompare(a_me, i,-1,c_bGKeys)) < 0)
       if (comparison != EQUAL_TO__COMPARISON) {
         m_ASSERT(comparison == LESS_THAN__COMPARISON) 
         break; 
@@ -225,7 +225,7 @@ static int GIndexBSearch(struct G_INDEX *a_me, int n_bEntry, union g_G_KEYS cr_b
     } // for
     cac_indexEntries->first = i+1;
     for (i = *an_indexEntry+1 ; i < a_me->count ; i++) {
-      m_TRACK_IF((comparison = GIndexCompare(a_me, i,-1,cr_bGKeys)) < 0)
+      m_TRACK_IF((comparison = GIndexCompare(a_me, i,-1,c_bGKeys)) < 0)
       if (comparison != EQUAL_TO__COMPARISON) {
         m_ASSERT(comparison == GREATER_THAN__COMPARISON) 
         break; 
@@ -343,14 +343,14 @@ int GIndexesCreateInstance(G_INDEXES_HANDLE *azh_handle,
 
 // See ENTRY_COMPARE_FUNCTION
 static int GIndexesEntryCompareInternal (void *r_handle, int indexLabel, int aEntry, int n_bEntry,
-  union g_G_KEYS cr_bGKeys) { m_DIGGY_BOLLARD_S()
+  union g_G_KEYS c_bGKeys) { m_DIGGY_BOLLARD_S()
   G_INDEXES_HANDLE handle = (G_INDEXES_HANDLE)r_handle;  
   int comparison = UNDEFINED;
   m_ASSERT(indexLabel < handle->indexCount) 
   int j = 0; for ( ; j < handle->vnhs_gKeyCounts[indexLabel] ; j++) {
-//m_DIGGY_VAR_P(cr_bGKeys)
+//m_DIGGY_VAR_P(c_bGKeys)
     m_TRACK_IF((comparison = handle->entryRawCompareFunction(
-      handle->r_entryRawFunctionsHandle, indexLabel, j, aEntry, n_bEntry,cr_bGKeys)) < 0)
+      handle->r_entryRawFunctionsHandle, indexLabel, j, aEntry, n_bEntry,c_bGKeys)) < 0)
     if (comparison != EQUAL_TO__COMPARISON) break ;
   } // for
   m_DIGGY_RETURN(comparison)
@@ -426,9 +426,9 @@ m_ASSERT(handle->vnhs_indexes != NULL)
 
 // Public function; see .h
 int GIndexesBSearch(G_INDEXES_HANDLE handle, int indexLabel, int n_bEntry,
-  union g_G_KEYS cr_bGKeys, int *an_indexEntry, int *a_top,
+  union g_G_KEYS c_bGKeys, int *an_indexEntry, int *a_top,
   struct INDEX_ENTRY_BLOCK *cac_indexEntries) { m_DIGGY_BOLLARD()
-  m_DIGGY_RETURN(GIndexBSearch(handle->vnhs_indexes + indexLabel,n_bEntry,cr_bGKeys,
+  m_DIGGY_RETURN(GIndexBSearch(handle->vnhs_indexes + indexLabel,n_bEntry,c_bGKeys,
     an_indexEntry, a_top, cac_indexEntries))
 } // GIndexesBSearch
 
@@ -440,19 +440,19 @@ int o_GIndexesGetItemEntry(G_INDEXES_HANDLE handle, int indexLabel, int indexEnt
 
 // Public function; see .h
 int GIndexesEntryCompare(G_INDEXES_HANDLE handle, int indexLabel, int aEntry, int n_bEntry,
-  union g_G_KEYS cr_bGKeys) { m_DIGGY_BOLLARD()
-  m_DIGGY_RETURN(GIndexesEntryCompareInternal(handle,indexLabel,aEntry,n_bEntry,cr_bGKeys)) 
+  union g_G_KEYS c_bGKeys) { m_DIGGY_BOLLARD()
+  m_DIGGY_RETURN(GIndexesEntryCompareInternal(handle,indexLabel,aEntry,n_bEntry,c_bGKeys)) 
 } // GIndexesEntryCompare
 
 // Public function; see .h
 int GIndexesEntryEquate(G_INDEXES_HANDLE handle, int indexLabel, int aEntry,
-  union g_G_KEYS r_bGKeys) {
+  union g_G_KEYS bGKeys) {
   m_DIGGY_BOLLARD()
   int answer = UNDEFINED;
   m_ASSERT(indexLabel < handle->indexCount) 
   int j = 0; for ( ; j < handle->vnhs_gKeyCounts[indexLabel] ; j++) {
     m_TRACK_IF((answer = handle->entryRawEquateFunction(handle->r_entryRawFunctionsHandle,
-      indexLabel, j, aEntry, r_bGKeys)) < 0)
+      indexLabel, j, aEntry, bGKeys)) < 0)
     if (answer != ANSWER__YES) break ;
   } // for
   

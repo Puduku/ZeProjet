@@ -141,6 +141,7 @@ p_ indicator - "protected": in basic cases, warrants protection against modifica
 
 r_ indicator "raw" : in generic programming context - virtual functions, etc., that flag designs a
   generic parameter. 'r' indicator acts as "barrier" between generic and specific indicators.
+TODO: revoir le but de cet indicateur
   - indicators placed at the left of the raw indicator are "generic" to the parameter 
   - indicator cannot exist at the right of the raw indicator 
   - however, when a real function implements a generic function, real parameters can overwrite
@@ -152,6 +153,7 @@ r_ indicator "raw" : in generic programming context - virtual functions, etc., t
       parameter
    TODO: clarification : r_ applied to pointers :
     - only applicable to void* pointers (in particular , not applicable to char* pointers-
+    - contre-exemple:  GREEN_HANDLER__COMPARE_FUNCTION char *pr_aGreenItemStuff
     - pointer casting (to other pointer type) only applicable with r_ pointers
 
 s_ indicator: see a_ indicator

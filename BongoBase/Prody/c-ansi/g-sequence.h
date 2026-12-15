@@ -84,17 +84,17 @@ m_DEFINE_ENUM_ALIAS_END()
 
 #if __C_ANSI_G_SEQUENCE_H_INCLUDED__ == 0
 
+// #REF G_KEYS_LIFESPAN In order not to have handling lifespan of g-keys structure pointed
+// by non-plain g-keys (that is, when the g-key value is a pointer rather than a integer (or float)
+// value, the module support automatic copy of g-keys structure in dedicated "sequence buffer"
+
 // May or may be NOT index-based selection:
 struct G_REQUEST_CRITERION {
   int indexLabel;
   unsigned int indexSeekFlags;
-  union g_G_KEYS cr_gKeys; // Only significant with Key-based seek flag(s) 
+  union g_G_KEYS cf_gKeys; // Only significant with Key-based seek flag(s) #SEE G_KEYS_LIFESPAN 
   unsigned int criteriaOpFlags;
 } ;
-
-// #REF G_KEYS_LIFESPAN In order not to have handling lifespan of g-keys structure pointed
-// by non-plain g-keys (that is, when the g-key value is a pointer rather than a integer (or float)
-// value, the module support automatic copy of g-keys structure in dedicated "sequence buffer"
 
 // #REF om_GRequestCriterion <keys>
 // Establish request criterion
@@ -102,15 +102,15 @@ struct G_REQUEST_CRITERION {
 // Passed:
 // - indexLabel:
 // - indexSeekFlags:
-// - cr_gKeys: only significant with Key-based seek flag(s) #SEE G_KEYS_LIFESPAN
+// - cf_gKeys: only significant with Key-based seek flag(s) #SEE G_KEYS_LIFESPAN
 // - criteriaOpFlags:
 //
 // Returned:
 // - request criterion
 static inline struct G_REQUEST_CRITERION om_GRequestCriterion(int indexLabel,
-  unsigned int indexSeekFlags, union g_G_KEYS cr_gKeys, unsigned int criteriaOpFlags) {
+  unsigned int indexSeekFlags, union g_G_KEYS cf_gKeys, unsigned int criteriaOpFlags) {
   struct G_REQUEST_CRITERION me = { .indexLabel = indexLabel,
-    .indexSeekFlags = indexSeekFlags, .cr_gKeys = cr_gKeys, .criteriaOpFlags = criteriaOpFlags };
+    .indexSeekFlags = indexSeekFlags, .cf_gKeys = cf_gKeys, .criteriaOpFlags = criteriaOpFlags };
   return me;
 } // om_GRequestCriterion
 

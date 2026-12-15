@@ -60,7 +60,7 @@ typedef int (*GREEN_HANDLER__DISENGAGE_FUNCTION) (void *r_handle, char *r_greenI
 // - npr_b<GreenItem>Stuff: B key(s):
 //   + != NULL : <GreenItem> containing the B key(s) 
 //   + NULL special address: see "raw" B key(s) 
-// - cr_bGKeys: only significant if B <GreenItem> is not provided ; "raw" B key(s)
+// - c_bGKeys: only significant if B <GreenItem> is not provided ; "raw" B key(s)
 //
 // Returned:
 // - >=0: "comparison" between :"A" and "B" with that key component... 
@@ -70,7 +70,7 @@ typedef int (*GREEN_HANDLER__DISENGAGE_FUNCTION) (void *r_handle, char *r_greenI
 // - -1: unexpected problem; anomaly is raised
 typedef int (*GREEN_HANDLER__COMPARE_FUNCTION) (void *cpr_handle,  char b_frozen,
   int indexLabel, int gKeyRank,  char *pr_aGreenItemStuff,  char *npr_bGreenItemStuff,
-  union g_G_KEYS cr_bGKeys) ;
+  union g_G_KEYS c_bGKeys) ;
 
 
 // #REF GREEN_HANDLER__EQUATE_FUNCTION <GreenItem> - Custom function definition...
@@ -82,7 +82,7 @@ typedef int (*GREEN_HANDLER__COMPARE_FUNCTION) (void *cpr_handle,  char b_frozen
 // - indexLabel: specific index label (see <GreenItem>AddIndex() function)
 // - gKeyRank: between 0 (0 == 1ST rank) and <number of index keys> - 1
 // - pr_a<GreenItem>Stuff: <GreenItem> containing the A key(s) 
-// - r_bGKeys: "raw" B key(s)
+// - bGKeys: "raw" B key(s)
 //
 // Returned:
 // - >=0: "equation" between :"A" and "B" with that key component... 
@@ -90,7 +90,7 @@ typedef int (*GREEN_HANDLER__COMPARE_FUNCTION) (void *cpr_handle,  char b_frozen
 //   + ANSWER__NO : "A" item and "B" key(s) are NOT similar 
 // - -1: unexpected problem; anomaly is raised
 typedef int (*GREEN_HANDLER__EQUATE_FUNCTION) (void *cpr_handle,  char b_frozen,
-  int indexLabel, int gKeyRank,  char *pr_aGreenItemStuff, union g_G_KEYS r_bGKeys) ;
+  int indexLabel, int gKeyRank,  char *pr_aGreenItemStuff, union g_G_KEYS bGKeys) ;
 
  
 // Green collections

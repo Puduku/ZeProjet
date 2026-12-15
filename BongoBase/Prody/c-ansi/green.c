@@ -157,13 +157,13 @@ struct GREEN_COLLECTION {
 
 // typedef GREEN_HANDLER__COMPARE_FUNCTION
 static int NotEnabledCompare(void *cpr_handle, char b_frozen, int indexLabel, int gKeyRank,
-  char *pr_aGreenItemStuff, char *npr_bGreenItemStuff, union g_G_KEYS cr_bGKeys) {
+  char *pr_aGreenItemStuff, char *npr_bGreenItemStuff, union g_G_KEYS c_bGKeys) {
   m_RAISE(ANOMALY__SHOULD_NOT_BE_HERE)
 } // NotEnabledCompare
 
 // typedef GREEN_HANDLER__EQUATE_FUNCTION
 static int  NotEnabledEquate(void *cpr_handle,  char b_frozen,
-  int indexLabel, int gKeyRank,  char *pr_aGreenItemStuff, union g_G_KEYS r_bGKeys) {
+  int indexLabel, int gKeyRank,  char *pr_aGreenItemStuff, union g_G_KEYS bGKeys) {
   m_RAISE(ANOMALY__SHOULD_NOT_BE_HERE)
 } // NotEnabledEquate
 
@@ -179,16 +179,16 @@ static int  NotEnabledEquate(void *cpr_handle,  char b_frozen,
 
 // ENTRY_RAW_COMPARE_FUNCTION
 static int GreenCollectionEntryRawCompare (void *r_handle, int indexLabel, int gKeyRank, int aEntry,
-  int n_bEntry, union g_G_KEYS cr_bGKeys) {
+  int n_bEntry, union g_G_KEYS c_bGKeys) {
   m_DIGGY_BOLLARD_S()
   GREEN_COLLECTION_HANDLE handle = (GREEN_COLLECTION_HANDLE) r_handle;
 
   char *r_aGreenItemStuff = r_GREEN_COLLECTION_GET_GREEN_ITEM_STUFF(handle,aEntry);
   char *nr_bGreenItemStuff =
   (n_bEntry == -1? NULL: r_GREEN_COLLECTION_GET_GREEN_ITEM_STUFF(handle,n_bEntry));
-//m_DIGGY_VAR_P(cr_bGKeys)
+
   int comparison = handle->greenHandlerCompareFunction(handle->r_greenHandlerHandle,
-    handle->b_frozen, indexLabel,gKeyRank, r_aGreenItemStuff, nr_bGreenItemStuff, cr_bGKeys);
+    handle->b_frozen, indexLabel,gKeyRank, r_aGreenItemStuff, nr_bGreenItemStuff, c_bGKeys);
   m_TRACK_IF(comparison < 0)
 
   m_DIGGY_RETURN(comparison)
@@ -196,14 +196,14 @@ static int GreenCollectionEntryRawCompare (void *r_handle, int indexLabel, int g
 
 // ENTRY_RAW_EQUATE_FUNCTION
 static int GreenCollectionEntryRawEquate (void *r_handle, int indexLabel, int gKeyRank, int aEntry,
-  union g_G_KEYS r_bGKeys) {
+  union g_G_KEYS bGKeys) {
   m_DIGGY_BOLLARD_S()
   GREEN_COLLECTION_HANDLE handle = (GREEN_COLLECTION_HANDLE) r_handle;
 
   char *r_aGreenItemStuff = r_GREEN_COLLECTION_GET_GREEN_ITEM_STUFF(handle,aEntry);
 
   int answer = handle->greenHandlerEquateFunction(handle->r_greenHandlerHandle,
-    handle->b_frozen, indexLabel,gKeyRank, r_aGreenItemStuff, r_bGKeys);
+    handle->b_frozen, indexLabel,gKeyRank, r_aGreenItemStuff, bGKeys);
   m_TRACK_IF(answer < 0)
 
   m_DIGGY_RETURN(answer)

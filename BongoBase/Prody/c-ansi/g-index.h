@@ -37,7 +37,7 @@
 // - gKeyRank:
 // - aEntry: entry for "A"
 // - n_bEntry: entry for "B"
-// - cr_bGKeys: raw key(s) for "B" 
+// - c_bGKeys: raw key(s) for "B" 
 //
 // Ret: comparison between "A" (entry) and "B" (key)
 // - LESS_THAN__COMPARISON:
@@ -45,7 +45,7 @@
 // - GREATER_THAN__COMPARISON:
 // - -1: unexpected problem; anomaly is raised
 typedef int (*ENTRY_RAW_COMPARE_FUNCTION) (void *r_handle, int indexLabel, int gKeyRank,
-  int aEntry, int n_bEntry, union g_G_KEYS cr_bGKeys) ;
+  int aEntry, int n_bEntry, union g_G_KEYS c_bGKeys) ;
 
 // Index's virtual function to adequate an item with a key.
 //
@@ -54,14 +54,14 @@ typedef int (*ENTRY_RAW_COMPARE_FUNCTION) (void *r_handle, int indexLabel, int g
 // - indexLabel:
 // - gKeyRank:
 // - aEntry: entry for "A"
-// - r_bGKeys: raw key(s) for "B" 
+// - bGKeys: raw key(s) for "B" 
 //
 // Ret: adequation between "A" (entry) and "B" (key) ?
 // - ANSWER__YES: 
 // - ANSWER__NO: 
 // - -1: unexpected problem; anomaly is raised
 typedef int (*ENTRY_RAW_EQUATE_FUNCTION) (void *r_handle, int indexLabel, int gKeyRank,
-  int aEntry, union g_G_KEYS r_bGKeys);
+  int aEntry, union g_G_KEYS bGKeys);
 
 struct G_INDEXES ; // Private!
 typedef struct G_INDEXES* G_INDEXES_HANDLE; // Public handle
@@ -156,7 +156,7 @@ struct INDEX_ENTRY_BLOCK {
 // - handle:
 // - indexLabel: 
 // - n_bEntry: >= 0 => entry in index for "B"
-// - cr_bGKeys: raw key(s) for "B" when entry for "B" not provided
+// - c_bGKeys: raw key(s) for "B" when entry for "B" not provided
 // - cac_indexEntries: only significant if entry in index is specified for "B". 
 //
 // Modified:
@@ -171,7 +171,7 @@ struct INDEX_ENTRY_BLOCK {
 // - RETURNED
 // - -1: anomaly is raised
 int GIndexesBSearch(G_INDEXES_HANDLE handle, int indexLabel, int n_bEntry,
-  union g_G_KEYS cr_bGKeys, int *an_indexEntry, int *a_top,
+  union g_G_KEYS c_bGKeys, int *an_indexEntry, int *a_top,
   struct INDEX_ENTRY_BLOCK *cac_indexEntries) ; 
 
 // Passed:
@@ -191,7 +191,7 @@ int o_GIndexesGetItemEntry(G_INDEXES_HANDLE handle, int indexLabel, int indexEnt
 // - indexLabel:
 // - aEntry: entry for "A"
 // - n_bEntry: >= 0 => entry for "B"
-// - cr_bGKeys: raw key(s) for "B" when entry for "B" not provided
+// - c_bGKeys: raw key(s) for "B" when entry for "B" not provided
 //
 // Ret: 
 // - >=0: "comparison" between :"A" and "B" with that key component... 
@@ -200,7 +200,7 @@ int o_GIndexesGetItemEntry(G_INDEXES_HANDLE handle, int indexLabel, int indexEnt
 //   + GREATER_THAN__COMPARISON : "A" 'greater than' "B" 
 // - -1: unexpected problem; anomaly is raised
 int GIndexesEntryCompare(G_INDEXES_HANDLE handle, int indexLabel, int aEntry, int n_bEntry,
-  union g_G_KEYS cr_bGKeys) ;
+  union g_G_KEYS c_bGKeys) ;
 
 // Adequate an item with a key.
 //
@@ -208,14 +208,14 @@ int GIndexesEntryCompare(G_INDEXES_HANDLE handle, int indexLabel, int aEntry, in
 // - handle:
 // - indexLabel:
 // - aEntry: entry for "A"
-// - r_bGKeys: raw key(s) for "B" 
+// - bGKeys: raw key(s) for "B" 
 //
 // Ret: adequation between "A" (entry) and "B" (key) ?
 // - ANSWER__YES: 
 // - ANSWER__NO: 
 // - -1: unexpected problem; anomaly is raised
 int GIndexesEntryEquate(G_INDEXES_HANDLE handle, int indexLabel, int aEntry,
-  union g_G_KEYS r_bGKeys) ;
+  union g_G_KEYS bGKeys) ;
 
 
 // Ret:

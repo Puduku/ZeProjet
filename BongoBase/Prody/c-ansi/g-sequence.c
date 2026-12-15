@@ -188,8 +188,8 @@ int IndexSequenceAddCriterion(char *me, int criterionCountMax, int n_gKeySize, i
     b_FLAGS_OFF(criterion.indexSeekFlags,INDEX_SEEK_FLAGS__ANY)) {
     char *gKeysPtr = o_IndexSequenceGetExtraGKeysArray(me,criterionCountMax) + n_gKeySize *
       gKeyCountMax * (meHeaderPtr->i_criterionCount-1);
-    memcpy(gKeysPtr,criterion.cr_gKeys.cp_pointer, n_gKeySize * gKeyCountMax);
-    criterion.cr_gKeys.c_pointer = gKeysPtr;
+    memcpy(gKeysPtr,criterion.cf_gKeys.cp_pointer, n_gKeySize * gKeyCountMax);
+    criterion.cf_gKeys.c_pointer = gKeysPtr;
   } // if
 
   int completed = m_GRequestCriteriaAdd(o_IndexSequenceGetGRequestCriteria(me),
@@ -366,9 +366,9 @@ m_DIGGY_VAR_INDEX_SEEK_FLAGS(ap_1stGRequestCriterion->indexSeekFlags)
       int top = UNDEFINED;
       int n_indexEntry = UNDEFINED;
       struct INDEX_ENTRY_BLOCK c_indexEntries; // UNDEFINED
-//m_DIGGY_VAR_P(ap_1stGRequestCriterion->cfr_gKeys)
+
       m_TRACK_IF(GIndexesBSearch(handle,ap_1stGRequestCriterion->indexLabel, -1,
-        ap_1stGRequestCriterion->cr_gKeys, &n_indexEntry,&top, &c_indexEntries) != RETURNED);
+        ap_1stGRequestCriterion->cf_gKeys, &n_indexEntry,&top, &c_indexEntries) != RETURNED);
       switch (ap_1stGRequestCriterion->indexSeekFlags) {
       case INDEX_SEEK_FLAGS__EQUAL:
         if (n_indexEntry != -1) {
@@ -502,7 +502,7 @@ static inline int ml_GIndexesSequenceNextInternal(G_INDEXES_HANDLE handle,
 // - indexLabel: 
 // - aEntry: "A" entry 
 // - indexSeekFlags: 
-// - r_bGKeys: "B" keys(s) 
+// - bGKeys: "B" keys(s) 
 //
 // Returned:
 // - >=0: "equation" between :"A" and "B" with that key component... 
@@ -510,12 +510,12 @@ static inline int ml_GIndexesSequenceNextInternal(G_INDEXES_HANDLE handle,
 //   + ANSWER__NO : "A" item and "B" key(s) are NOT similar 
 // - -1: unexpected problem; anomaly is raised
 static int ml_GIndexesSeekEntryEquate(G_INDEXES_HANDLE handle, int indexLabel, int aEntry,
-  unsigned int indexSeekFlags, union g_G_KEYS r_bGKeys) { m_DIGGY_BOLLARD()
+  unsigned int indexSeekFlags, union g_G_KEYS bGKeys) { m_DIGGY_BOLLARD()
   if (indexSeekFlags == INDEX_SEEK_FLAGS__ANY) return ANSWER__YES;
 
   int answer = ANSWER__NO; // a priori
   if (indexSeekFlags != INDEX_SEEK_FLAGS__LIKE) {
-    int comparison = GIndexesEntryCompare(handle, indexLabel, aEntry, -1, r_bGKeys);
+    int comparison = GIndexesEntryCompare(handle, indexLabel, aEntry, -1, bGKeys);
     m_TRACK_IF(comparison < 0)
     switch (indexSeekFlags) {
     case INDEX_SEEK_FLAGS__EQUAL:
@@ -536,7 +536,7 @@ static int ml_GIndexesSeekEntryEquate(G_INDEXES_HANDLE handle, int indexLabel, i
       m_RAISE(ANOMALY__VALUE__D,indexSeekFlags)
     } // switch
   } else { // INDEX_SEEK_FLAGS__LIKE
-    m_TRACK_IF((answer = GIndexesEntryEquate(handle,indexLabel, aEntry, r_bGKeys)) < 0)
+    m_TRACK_IF((answer = GIndexesEntryEquate(handle,indexLabel, aEntry, bGKeys)) < 0)
   } // if 
   m_DIGGY_RETURN(answer)
 } // ml_GIndexesSeekEntryEquate
@@ -567,7 +567,7 @@ int l_GIndexesSequenceNext(G_INDEXES_HANDLE handle,char *indexSequence, char b_d
             int answer = UNDEFINED;
             m_TRACK_IF((answer = ml_GIndexesSeekEntryEquate(handle,
               p_gRequestCriterionPtr->indexLabel,*an_entry,
-              p_gRequestCriterionPtr->indexSeekFlags, p_gRequestCriterionPtr->cr_gKeys)) < 0)
+              p_gRequestCriterionPtr->indexSeekFlags, p_gRequestCriterionPtr->cf_gKeys)) < 0)
             nb_passed = (answer == ANSWER__YES);
           } // if
         } // if
