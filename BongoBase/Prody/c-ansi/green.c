@@ -630,7 +630,7 @@ m_DIGGY_VAR_D(b_lastCriterion)
 // Public function; see description in .h
 int GreenCollectionIndexRequestV(GREEN_COLLECTION_HANDLE cp_handle,
   char* nf_indexSequenceAutomaticBuffer, int criterionCount, int indexLabel1,
-  unsigned int indexSeekFlags1, union g_G_KEYS cfr_gKeys1, va_list extraCriteria) {
+  unsigned int indexSeekFlags1, union g_G_KEYS cf_gKeys1, va_list extraCriteria) {
   m_DIGGY_BOLLARD()
 
   m_ASSERT(criterionCount > 0)
@@ -642,7 +642,7 @@ int GreenCollectionIndexRequestV(GREEN_COLLECTION_HANDLE cp_handle,
   if (criterionCount > 1) criteriaOpFlags = va_arg(extraCriteria,unsigned int);
   int completed = GreenCollectionIndexRequestRAddCriterion(cp_handle,
     nf_indexSequenceAutomaticBuffer,
-    om_GRequestCriterion(indexLabel1,indexSeekFlags1,cfr_gKeys1, criteriaOpFlags),
+    om_GRequestCriterion(indexLabel1,indexSeekFlags1,cf_gKeys1, criteriaOpFlags),
     criterionCount == 1); 
   switch (completed) { 
   case COMPLETED__OK:
@@ -667,14 +667,14 @@ int GreenCollectionIndexRequestV(GREEN_COLLECTION_HANDLE cp_handle,
 // Public function; see description in .h
 int GreenCollectionIndexRequest(GREEN_COLLECTION_HANDLE cp_handle,
   char* nf_indexSequenceHeaderAutomaticBuffer, int criterionCount, int indexLabel1,
-  unsigned int indexSeekFlags1, union g_G_KEYS cfr_gKeys1, ...) {
+  unsigned int indexSeekFlags1, union g_G_KEYS cf_gKeys1, ...) {
   m_DIGGY_BOLLARD()
 m_DIGGY_VAR_INDEX_SEEK_FLAGS(indexSeekFlags1)
   va_list extraCriteria;
-  va_start(extraCriteria,cfr_gKeys1);
+  va_start(extraCriteria,cf_gKeys1);
 
   int completed = GreenCollectionIndexRequestV(cp_handle,nf_indexSequenceHeaderAutomaticBuffer,
-    criterionCount,indexLabel1,indexSeekFlags1,cfr_gKeys1,extraCriteria);
+    criterionCount,indexLabel1,indexSeekFlags1,cf_gKeys1,extraCriteria);
   switch (completed) {
   case COMPLETED__OK:
   break; case COMPLETED__BUT:

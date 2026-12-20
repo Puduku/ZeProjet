@@ -423,18 +423,18 @@ m_RAISE(ANOMALY__NOT_AVAILABLE)
 
 // See .h 
 int ParseBlotregRequestAtomEnd(struct P_STRING *a_sequence, int as, int indexSeekFlags,
-  struct G_REQUEST_CRITERION *ac_criterion, struct GS_KEY *acf_gsKey,
-  struct BLOTEX_VALUE c_blotexValue, G_STRING_STUFF nc_abandonmentInfo) { 
-  m_DIGGY_BOLLARD()
+  struct G_REQUEST_CRITERION *ac_criterion, struct BLOTEX_VALUE c_blotexValue,
+  G_STRING_STUFF nc_abandonmentInfo) { m_DIGGY_BOLLARD()
   int blotregIndexLabel = UNDEFINED;
+  struct GS_KEY cc_gsKey = UNDEFINED_GS_KEY;
 
   m_CHECK_ABANDON(m_AsBlotregIndex(as,indexSeekFlags != INDEX_SEEK_FLAGS__ANY?
-    &c_blotexValue: NULL,&blotregIndexLabel,acf_gsKey, nc_abandonmentInfo))
+    &c_blotexValue: NULL,&blotregIndexLabel,&cc_gsKey, nc_abandonmentInfo))
 
   int criteriaOpFlags = UNDEFINED;
   m_TRACK_IF(ParseLogical2Op(a_sequence, &criteriaOpFlags) != RETURNED)
 
-  *ac_criterion = oml_GRequestCriterionGsKeys(blotregIndexLabel,indexSeekFlags,acf_gsKey,
+  *ac_criterion = oml_GRequestCriterionGsKeys(blotregIndexLabel,indexSeekFlags,&cc_gsKey,
     criteriaOpFlags);
 
   m_DIGGY_RETURN(ANSWER__YES)

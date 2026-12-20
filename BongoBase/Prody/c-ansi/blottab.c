@@ -38,8 +38,7 @@ enum {
 
 // Public function; see .h
 int BlottabCreateInstance(BLOTTAB_HANDLE *azh_handle, int fieldsNumber,
-  struct P_STRING* s_names, int* s_blottabIndexFlags) {
-  m_DIGGY_BOLLARD_S()
+  struct P_STRING* s_names, int* s_blottabIndexFlags) { m_DIGGY_BOLLARD_S()
 
   m_MALLOC_INSTANCE(*azh_handle)
   BLOTTAB_HANDLE handle = *azh_handle;
@@ -121,8 +120,7 @@ int BlottabDestroyInstance(void *xhr_handle) {
 // - ANSWER__NO: parsing abandoned
 static int ParseAndRetrieveBlottabElement(struct P_STRING *a_sequence,
   G_STRINGS_HANDLE fieldAttributesHandle, int *nac_tableIndexLabel, int *cac_element,
-  signed char *acb_strValue, G_STRING_STUFF nc_abandonmentInfo) {
-  m_DIGGY_BOLLARD()
+  signed char *acb_strValue, G_STRING_STUFF nc_abandonmentInfo) { m_DIGGY_BOLLARD()
 m_DIGGY_VAR_P_STRING(*a_sequence)
   g_G_STRING_SET_STUFF fieldAttributeStuff = (g_G_STRING_SET_STUFF)UNDEFINED;
   struct P_STRING fieldName = UNDEFINED_P_STRING;
@@ -171,8 +169,7 @@ m_DIGGY_VAR_P_STRING(*a_sequence)
 static inline int ml_BlotexlibExecutorParseLValueBlottabSetOp(
   BLOTEXLIB_EXECUTOR_HANDLE handle, struct P_STRING *a_sequence, struct P_STRING blottabName,
   BLOTTAB_HANDLE n_blottabHandle, struct BLOTTAB_SPOT_REFERENCE *ac_blottabSpotReference,
-  G_STRING_STUFF nc_abandonmentInfo) {
-  m_DIGGY_BOLLARD()
+  G_STRING_STUFF nc_abandonmentInfo) { m_DIGGY_BOLLARD()
 
   m_PREPARE_ABANDON(a_sequence, "<blottab ref op set int> | <blottab ref op set str>") 
   if (n_blottabHandle == NULL) m_ABANDON(UNKNOWN_BLOTTAB__ABANDONMENT_CAUSE)
@@ -246,8 +243,7 @@ static int l_BlotexlibExecutorParseAndRetrieveBlottabSpot(BLOTEXLIB_EXECUTOR_HAN
 static inline int ml_BlotexlibExecutorParseLValueBlottabSpot(
   BLOTEXLIB_EXECUTOR_HANDLE handle, struct P_STRING *a_sequence, struct P_STRING blottabName,
   BLOTTAB_HANDLE n_blottabHandle, struct BLOTTAB_SPOT_REFERENCE *ac_blottabSpotReference,
-  G_STRING_STUFF nc_abandonmentInfo) {
-  m_DIGGY_BOLLARD()
+  G_STRING_STUFF nc_abandonmentInfo) { m_DIGGY_BOLLARD()
 
   m_PREPARE_ABANDON(a_sequence, "<int blottab spot> | <str blottab spot>") 
   if (n_blottabHandle == NULL) m_ABANDON(UNKNOWN_BLOTTAB__ABANDONMENT_CAUSE)
@@ -306,8 +302,7 @@ int l_BlotexlibExecutorParseLValueBlottabSetOp(BLOTEXLIB_EXECUTOR_HANDLE handle,
 // - -1: unexpected problem
 static inline int ml_BlotexlibExecutorParseBlottabRequest(
   BLOTEXLIB_EXECUTOR_HANDLE handle, struct P_STRING *a_sequence, BLOTTAB_HANDLE blottabHandle,
-  G_STRING_STUFF nc_abandonmentInfo) {
-  m_DIGGY_BOLLARD()
+  G_STRING_STUFF nc_abandonmentInfo) { m_DIGGY_BOLLARD()
 m_DIGGY_VAR_P_STRING(*a_sequence)
   m_PREPARE_ABANDON(a_sequence, "<blottab request>") 
 
@@ -352,8 +347,6 @@ m_DIGGY_VAR_INDEX_SEEK_FLAGS(n_indexSeekFlags)
     m_TRACK_IF(ParseLogical2Op(&subSequence, &criteriaOpFlags) != RETURNED)
 m_DIGGY_VAR_P_STRING(subSequence)
 
-//    m_TRACK_IF(GsRequestCriteriaAddCriterion(&criteria52,tableIndexLabel,
-//      n_indexSeekFlags,c_gsKey, UNDEFINED_GS_KEY_PAR, criteriaOpFlags) < 0) 
     b_emptySubSequence = ob_EmptySequence(&subSequence);
     switch (GStringsIndexRequestRAddCriterion(blottabHandle->h_tableHandle,(char*)NULL,
       oml_GRequestCriterionGsKeys(tableIndexLabel,n_indexSeekFlags,&c_gsKey,
@@ -363,7 +356,6 @@ m_DIGGY_VAR_P_STRING(subSequence)
       m_RAISE(ANOMALY__UNEXPECTED_CASE)
     break; default: m_TRACK() } // switch
   } while (!b_emptySubSequence) ; 
-
 
   m_DIGGY_RETURN(ANSWER__YES)
 } // ml_BlotexlibExecutorParseBlottabRequest
@@ -386,8 +378,7 @@ m_DIGGY_VAR_P_STRING(subSequence)
 // - -1: unexpected problem; anomaly is raised
 static inline int ml_BlotexlibExecutorCreateBlottab(BLOTEXLIB_EXECUTOR_HANDLE handle,
   int blottabsLabel, struct P_STRING blottabName, int fieldsNumber, struct P_STRING* s_names,
-  int* s_blottabIndexFlags, BLOTTAB_HANDLE *a_blottabHandle) {
-  m_DIGGY_BOLLARD()
+  int* s_blottabIndexFlags, BLOTTAB_HANDLE *a_blottabHandle) { m_DIGGY_BOLLARD()
 m_DIGGY_VAR_P_STRING(blottabName)
 
   m_TRACK_IF(BlottabCreateInstance(a_blottabHandle,fieldsNumber, s_names,s_blottabIndexFlags) !=
@@ -419,8 +410,7 @@ m_DIGGY_VAR_P_STRING(blottabName)
 static inline int ml_BlotexlibExecutorParseBlottabCreation(
   BLOTEXLIB_EXECUTOR_HANDLE handle, struct P_STRING *a_sequence, int blottabsLabel,
   struct P_STRING nonExistingBlottabName, BLOTTAB_HANDLE *ac_blottabHandle,
-  G_STRING_STUFF nc_abandonmentInfo) {
-  m_DIGGY_BOLLARD()
+  G_STRING_STUFF nc_abandonmentInfo) { m_DIGGY_BOLLARD()
 
   struct P_STRING subSequence = UNDEFINED_P_STRING; 
 

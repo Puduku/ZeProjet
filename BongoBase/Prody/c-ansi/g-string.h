@@ -394,14 +394,14 @@ static inline struct GS_KEY om_GsKey4(void* nr_acolytHandle) {\
   return me;
 } // om_GsKey4
 
-// #REF GS_KEYS_LIFESPAN  f_ indicator: Ensure the
-// referenced bare strings of correponding p-string comparison-based gs-keys remain valid
-// during collection fetching.
+// #REF GS_KEYS_LIFESPAN 'f_' indicator reminds you to keep the underlying bare strings
+// of p-string comparison gs-keys valid while fetching from the general collection.
+
 
 // #REF GStringsIndexRequest <gStringSet>
 // #SEE GreenCollectionIndexRequest@c-ansi/green.h  <<gStringSet>> <keys> 
 // Passed keys : #SEE GS_KEYS_LIFESPAN
-// - cps_gsKeys1: (1st criterion) search key(s) value(s) of item (regarding index) ;
+// - cfps_gsKeys1: (1st criterion) search key(s) value(s) of item (regarding index) ;
 //   not significant without actual index seek flag (INDEX_SEEK_FLAGS__ANY)
 //   type of comparison (see enum-GS_KEYS_COMPARISON) must correspond to that assigned to index
 //   (see GStringsAddIndex() above) 

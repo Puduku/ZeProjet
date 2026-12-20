@@ -329,7 +329,7 @@ m_DIGGY_VAR_P_STRING(*a_sequence)
   m_CHECK_ABANDON(DelimitBlotregRequest(a_sequence,NULL,&subSequence,nc_abandonmentInfo))
   struct BLOTEX_VALUE blotexValue = UNDEFINED_BLOTEX_VALUE ; 
   struct G_REQUEST_CRITERION c_criterion = { UNDEFINED } ; // Only significant if parsing OK
-  struct GS_KEY c_gsKey = UNDEFINED_GS_KEY ;
+//  struct GS_KEY c_gsKey = UNDEFINED_GS_KEY ;
   m_TRACK_IF(g_BlotregIndexRequestRNew(blotregHandle,NULL) != RETURNED) 
   char b_emptySubSequence = (char)UNDEFINED;
   do {
@@ -344,7 +344,7 @@ m_DIGGY_VAR_P_STRING(*a_sequence)
 
 m_DIGGY_VAR_INDEX_SEEK_FLAGS(indexSeekFlags)
       m_CHECK_ABANDON(ParseBlotregRequestAtomEnd(&subSequence,as,indexSeekFlags,
-        &c_criterion, &c_gsKey, blotexValue, nc_abandonmentInfo))
+        &c_criterion,    blotexValue, nc_abandonmentInfo))
     b_emptySubSequence = ob_EmptySequence(&subSequence);
 m_DIGGY_VAR_P_STRING(subSequence)
 m_DIGGY_VAR_D(b_emptySubSequence)
@@ -355,14 +355,6 @@ m_DIGGY_VAR_D(b_emptySubSequence)
       m_RAISE(ANOMALY__UNEXPECTED_CASE)
     break; default: m_TRACK() } // switch 
   } while (!b_emptySubSequence) ; 
-
-//  switch (g_BlotregIndexRequestR52(blotregHandle,NULL,&criteria52)) {
-//  case COMPLETED__OK:
-//  break ; case COMPLETED__BUT: // Request rectified
-//    m_RAISE(ANOMALY__UNEXPECTED_CASE)
-//  break; default:
-//    m_TRACK()
-//  } // switch
 
   m_DIGGY_RETURN(ANSWER__YES)
 } // m_BlotexlibExecutorParseBlotregRequest
