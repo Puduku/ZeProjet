@@ -6,24 +6,24 @@
 "Watermark" indicators
 ======================
 
-Simple programming notations - currently adapted to the C-language...
-Aim: programmer's small reminders to help visual detection of bugs...
-In C code, what we call a "watermark" is a bunch of small letters (terminated with '_') prefixing
-different entity names (mostly variables, but also macros and functions).
-Each small letter of a watermark corresponds to an individual indicator.
-The order of the indicators in the watermark reflects the logical dependency (if any) between the
-indicators of the entity. That is, the "general" indicators appear on "the left" of the watermark
-whilst "depending" and "specific" indicators are put on "the right" in the watermark.
-NOTICE: Only use indicators when convinced they help programmers avoid bugs.
+Simple programming notations — currently adapted to the C language.
+Aim: Small reminders for programmers to aid in the visual detection of bugs.
+In C code, what we call a "watermark" is a sequence of lowercase letters (terminated with '_')
+prefixing various entity names (mostly variables, but also macros and functions).
+Each lowercase letter in a watermark corresponds to an individual indicator.
+The order of indicators within a watermark reflects the logical dependency (if any) among
+an entity's indicators: "general" indicators appear on the left, while "dependent" and
+"specific" indicators are placed on the right.
+NOTICE: Only use indicators when you are convinced they help programmers avoid bugs.
 Anything not useful becomes harmful through visual noise and confusion. Think of these indicators
-like road signs - essential for safety, wasteful if excessive.
-However, in actual situations, it appears sometimes necessary to combine up to five indicators
-in your variables and parameters. These clusters of indicators provide a near-certain indication of
-areas in the code that need improvement. Until you can put the ideal implementation in place -
-which may require significant changes - keep these indicators as they are as long as they remain
-"reasonably" understandable.
+like road signs — essential for safety, wasteful if excessive.
+However, in practice, it is sometimes necessary to combine up to five indicators on your
+variables and parameters. These indicator clusters are a near-certain sign of areas in the code
+that need improvement. Until you can put an ideal implementation in place — which may require
+significant refactoring — keep these indicators as they are, provided they remain "reasonably"
+understandable.
+Legend: (?) => The relevance of the indicator is still unclear.
 
-Legend : (?) => relevance of the indicator is still not clear... 
 
 a_ / s_ indicators - "address": the variable is a "pointer".
   a_ address of "single" data ; pointer variable can only be "dereferenced" with '*' operator ;
@@ -141,29 +141,23 @@ p_ indicator - "protected": in basic cases, warrants protection against modifica
   not changed or is protected by ad hoc mechanism like a mutex)
   Note: thread safety is required with singletons (see d_ indicator).  
 
-r_ indicator "raw" : in generic programming context - virtual functions, etc., that flag designs a
-  generic parameter. 'r' indicator acts as "barrier" between generic and specific indicators.
-  TODO: revoir le but de cet indicateur
-  - indicators placed at the left of the raw indicator are "generic" to the parameter 
-  - indicator cannot exist at the right of the raw indicator 
-  - however, when a real function implements a generic function, real parameters can overwrite
-    generic parameters ; for these parameters:
-    + all generic "left" indicators of the generic parameter are taken back in the specific
-      parameter
-    + r indicator disappears in the specific parameter
-    + specific indicators may be placed at the right of the generic indicators in the specific
-      parameter
-   TODO: clarification : r_ applied to pointers :
-    - only applicable to void* pointers (in particular , not applicable to char* pointers-
-    - contre-exemple:  GREEN_HANDLER__COMPARE_FUNCTION char *pr_aGreenItemStuff
-    - pointer casting (to other pointer type) only applicable with r_ pointers
+r_ indicator (raw): This indicator denotes "raw generic" parameters. Its practical purpose is to
+  tag function parameters on which (fundamentally dangerous) casting is permitted to convert a
+  so-called "generic" type into its "real" type (*).
+  In our C codebase, generic parameters only apply to pointer data:
+  - The most obvious case of a generic pointer is `void*`, used for generic handles.
+  - The secondary case of a generic pointer is `char*`, used for generic stuffs.
+  Only casting from a generic pointer to a specific pointer type is allowed.
+  (*) The only other case where type-casting hacks are "allowed" is when initializing "undefined"
+  variables.
 
 s_ indicator: see a_ indicator
 
-t_ indicator: "transitory" ("passing", "ephemeral", "fleeting", "fugacious", "fugitive", 
-  "momentary", "transient", "evanescent", "volatile"...) => indicates a POSSIBILITY of reallocation
-  Indicates that the scope of the variable is more restricted than its lifespan. Typical usage:
-  fetching items in collections (see c-ansi/green.h) 
+t_ indicator: "transient" (ephemeral, volatile)
+Warns that the variable's scope is wider than the valid lifespan of the memory it points to
+(creating a classic dangling-pointer risk). The pointer is only guaranteed to remain valid
+until the next operation that may reallocate or invalidate the underlying storage.
+Typical usage: Fetching items from a resizable collection (see c-ansi/green.h)
 
 u_ "unicity" indicator (for macro parameters) : warrants that parameter is expanded once and only
   once in macro; hence, the macro can be used safely with params with side effects (++, function
@@ -185,8 +179,11 @@ z_ / x_ indicators: "creation" / "destruction" (go along with the 'h_' indicator
     handle is no more "usable" after "instance destruction" function return - the handle must
     "vanish" synchronously with the resource.
 
-Arbitrary indicator precedence. When you have no clear idea on the precedence to apply between two 
-indicators, respect the following (arbitrary) convention:
+
+Arbitrary indicator precedence:
+While indicator order is usually intuitive, some combinations are ambiguous. To keep the
+codebase consistent and avoid wasted time debating the right order, apply these arbitrary
+conventions:
 
 bu_ ml_ mu_ ob_ ol_ om_ xh_ zh_
 
